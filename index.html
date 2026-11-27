@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fiszki hiszpańskie</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap">e+Grotesque:wght@400;600;800&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
 :root{
   --bg:#ffffff; --surface:#ffffff; --ink:#111111; --muted:#6f6469; --line:#e3d3d8;
@@ -27,16 +27,16 @@
   --bg:#0e0e0e; --surface:#171717; --ink:#f6eef0; --muted:#b5a5ab; --line:#33292d;
   --primary:#f6eef0; --primary-ink:#0e0e0e; --accent:#e8b7c2; --wine:#e8b7c2;
   --ok:#e8b7c2; --ok-bg:#3a1523;
-  --bad:#f6eef0; --bad-bg:#262626; color-scheme:dark;
+  --bad:#f6eef0; --bad-bg:#262626; color-scheme:dark;}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-size:19px;font-weight:500;line-height:1.45}
 .wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:1.6rem;margin:0 0 4px;font-weight:800;letter-spacing:-.01em}
+h1{font-size:2.4rem;margin:0 0 4px;font-weight:500;font-style:italic;letter-spacing:.01em}
 .sub{color:var(--muted);margin:0 0 20px}
 nav{display:flex;gap:6px;margin-bottom:20px;overflow-x:auto;border-bottom:2px solid var(--line)}
 nav button{background:none;border:0;padding:10px 14px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
-nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--wine)}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:24px}
 .def{font-family:"Cormorant Garamond",Georgia,serif;font-size:1.9rem;line-height:1.35;margin:6px 0 20px}
@@ -48,8 +48,8 @@ textarea{min-height:140px;resize:vertical}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .btn{font:inherit;font-weight:600;padding:11px 18px;border-radius:99px;border:2px solid var(--primary);background:var(--primary);color:var(--primary-ink);cursor:pointer}
 .btn.ghost{background:transparent;color:var(--primary)}
-.btn.known{background:var(--accent);border-color:var(--accent);color:#2a1f00}
-.btn.small{padding:6px 10px;font-size:.85rem;border-radius:8px}
+.btn.known{background:var(--accent);border-color:var(--accent);color:#670626}
+.btn.small{padding:6px 12px;font-size:.95rem;border-radius:99px}
 .btn.danger{background:transparent;border-color:var(--bad);color:var(--bad)}
 .fb{margin-top:14px;padding:12px 14px;border-radius:10px;font-weight:600}
 .fb.ok{background:var(--ok-bg);color:var(--ok)} .fb.bad{background:var(--bad-bg);color:var(--bad)}
