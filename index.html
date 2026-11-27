@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fiszki hiszpańskie</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --ink:#18213a; --muted:#5d6785; --line:#d9deea;
+  --primary:#27408b; --primary-ink:#ffffff; --accent:#f2b134; --ok:#1f7a4d; --ok-bg:#dff3e8;
+  --bad:#b3342b; --bad-bg:#fbe3e0;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1426; --surface:#182041; --ink:#eef1fb; --muted:#a3acc9; --line:#2b3560;
+    --primary:#8fa6f0; --primary-ink:#0f1426; --accent:#f2b134; --ok:#7ddba5; --ok-bg:#16382a;
+    --bad:#ff9c92; --bad-bg:#43201d; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1426; --surface:#182041; --ink:#eef1fb; --muted:#a3acc9; --line:#2b3560;
+  --primary:#8fa6f0; --primary-ink:#0f1426; --accent:#f2b134; --ok:#7ddba5; --ok-bg:#16382a;
+  --bad:#ff9c92; --bad-bg:#43201d; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px;font-weight:800;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 20px}
+nav{display:flex;gap:6px;margin-bottom:20px;overflow-x:auto;border-bottom:2px solid var(--line)}
+nav button{background:none;border:0;padding:10px 14px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px}
+.def{font-family:"Newsreader",Georgia,serif;font-size:1.55rem;line-height:1.35;margin:6px 0 20px}
+.meta{color:var(--muted);font-size:.9rem}
+input[type=text],textarea{width:100%;font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=text]{font-size:1.15rem}
+input.ok{border-color:var(--ok)} input.bad{border-color:var(--bad)}
+textarea{min-height:140px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{font:inherit;font-weight:600;padding:11px 18px;border-radius:10px;border:2px solid var(--primary);background:var(--primary);color:var(--primary-ink);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--primary)}
+.btn.known{background:var(--accent);border-color:var(--accent);color:#2a1f00}
+.btn.small{padding:6px 10px;font-size:.85rem;border-radius:8px}
+.btn.danger{background:transparent;border-color:var(--bad);color:var(--bad)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px;font-weight:600}
+.fb.ok{background:var(--ok-bg);color:var(--ok)} .fb.bad{background:var(--bad-bg);color:var(--bad)}
+.fb .ans{font-family:"Newsreader",Georgia,serif;font-size:1.3rem;display:block;margin-top:2px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+.hint{color:var(--muted);font-size:.9rem;margin-top:6px}
+.stats{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px;color:var(--muted)}
+.stats b{color:var(--ink)}
+.list{list-style:none;margin:0;padding:0}
+.item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .t{min-width:0}
+.item .pl{font-family:"Newsreader",Georgia,serif;font-size:1.05rem}
+.item .es{font-weight:800}
+.item.is-known .es,.item.is-known .pl{opacity:.55}
+.item .acts{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.badge{display:inline-block;font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--ok-bg);color:var(--ok);margin-left:6px}
+.filters{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.filters input{flex:1;min-width:160px;padding:8px 12px;font-size:1rem}
+.empty{text-align:center;padding:28px 10px}
+.empty h2{margin:0 0 6px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:10;max-width:90%}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+h2.s{font-size:1.1rem;margin:0 0 6px}
+select{width:100%;font:inherit;font-size:1.05rem;padding:11px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.score{font-size:3.4rem;font-weight:800;line-height:1.1;margin-top:4px}
+.catbar{margin-bottom:14px}.catbar label{margin:0 0 4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{font:inherit;font-weight:600;padding:7px 12px;border-radius:99px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip span{color:var(--muted);font-weight:400}
+.chip.on{border-color:var(--primary);background:var(--primary);color:var(--primary-ink)}
+.chip.on span{color:inherit}
+.chip.over{border-color:var(--accent);background:var(--accent);color:#2a1f00;transform:scale(1.05)}
+.newcat input{flex:1;min-width:160px;width:auto}
+.bulk{align-items:center;margin:0 0 10px}
+.bulk select{width:auto}
+.chk{margin:0;display:flex}.chk input{width:20px;height:20px}
+.item .t{flex:1}
+.tc{display:flex;align-items:center;gap:10px;margin:0;padding:6px 0;font-weight:400;cursor:pointer}
+.tc input{width:20px;height:20px}.tc em{margin-left:auto;color:var(--muted);font-style:normal}
+fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;padding:6px 14px 12px}
+.tcats legend{font-weight:600;padding:0 6px}
+.item[draggable=true]{cursor:grab}.item.drag{opacity:.4}
+@media (max-width:480px){.item{flex-direction:column;align-items:flex-start}.item .acts{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Fiszki hiszpańskie</h1>
+  <p class="sub">Widzisz definicję po polsku, wpisujesz słowo po hiszpańsku.</p>
+  <nav role="tablist">
+    <button role="tab" data-tab="learn">Nauka</button>
+    <button role="tab" data-tab="test">Test</button>
+    <button role="tab" data-tab="list">Moje fiszki</button>
+    <button role="tab" data-tab="add">Dodaj</button>
+    <button role="tab" data-tab="import">Import i kopia</button>
+  </nav>
+  <main id="view"></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function(){
+  var KEY = "fiszki-es-v1";
+  var cards = [];
+  var tab = "learn";
+  var cur = null;        // id of current card
+  var result = null;     // null | "ok" | "bad" | "shown"
+  var listFilter = "all", listQuery = "";
+  var editId = null;
+  var T = {phase:"setup", n:20, pool:"all", off:{}, ids:[], idx:0, results:[]};
+  var KEY2 = "fiszki-es-cats-v1", cats = [], ready = false, learnCat = "all", listCat = "all", addCat = "", sel = {}, armed = null;
+
+  var SAMPLE = [
+    ["osoba, która uczy w szkole", "el profesor / la profesora"],
+    ["miejsce, gdzie kupujemy chleb", "la panadería"],
+    ["pora roku po wiośnie", "el verano"],
+    ["naczynie, z którego pijemy kawę", "la taza"],
+    ["pojazd z dwoma kołami, na którym pedałujemy", "la bicicleta"]
+  ];
+
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+  function load(){ load0(); loadCats(); }
+  function loadCats(){
+    var had = false;
+    try{ var rc = localStorage.getItem(KEY2); if(rc){ var dc = JSON.parse(rc); if(Array.isArray(dc)){ cats = dc; had = true; } } }catch(e){}
+    if(!had) cats = ["Słówka", "Czasowniki", "Odmiana czasowników"];
+    cards.forEach(function(c){ if(c.cat === undefined) c.cat = "Słówka"; if(c.cat && cats.indexOf(c.cat) === -1) cats.push(c.cat); });
+    ready = true; save();
+  }
+  function load0(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){ var d = JSON.parse(raw); if(Array.isArray(d)){ cards = d; return; } }
+    }catch(e){}
+    cards = SAMPLE.map(function(s){ return {id:uid(), pl:s[0], es:s[1], known:false, cat:"Słówka"}; });
+    save();
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(cards)); if(ready) localStorage.setItem(KEY2, JSON.stringify(cats)); }catch(e){} }
+
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function toast(msg){
+    var t = document.getElementById("toast"); t.textContent = msg; t.hidden = false;
+    clearTimeout(toast._t); toast._t = setTimeout(function(){ t.hidden = true; }, 2600);
+  }
+
+  // --- matching ---
+  function base(s){ return s.toLowerCase().replace(/\s+/g," ").trim(); }
+  function noAcc(s){ return base(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ñ/g,"n"); }
+  function variants(es){ return es.split("/").map(function(x){return x.trim();}).filter(Boolean); }
+  function check(input, es){
+    var vs = variants(es), a = base(input), b = noAcc(input);
+    // note: noAcc strips ñ-tilde through NFD already; compare accent-less forms
+    for(var i=0;i<vs.length;i++){ if(base(vs[i]) === a) return "exact"; }
+    for(var j=0;j<vs.length;j++){ if(noAcc(vs[j]) === b) return "accent"; }
+    return "wrong";
+  }
+
+  // --- practice ---
+  function pending(cat){ return cards.filter(function(c){ return !c.known && inCat(c, cat || "all"); }); }
+  function pickNext(){
+    var p = pending(learnCat);
+    if(!p.length){ cur = null; return; }
+    var pool = p.length > 1 ? p.filter(function(c){ return c.id !== cur; }) : p;
+    cur = pool[Math.floor(Math.random()*pool.length)].id;
+    result = null;
+  }
+  function getCard(id){ return cards.filter(function(c){ return c.id === id; })[0]; }
+
+  // --- render ---
+  function render(){
+    document.querySelectorAll("nav button").forEach(function(b){
+      b.setAttribute("aria-selected", b.dataset.tab === tab ? "true" : "false");
+    });
+    var v = document.getElementById("view");
+    if(tab === "learn") v.innerHTML = renderLearn();
+    else if(tab === "test") v.innerHTML = renderTest();
+    else if(tab === "list") v.innerHTML = renderList();
+    else if(tab === "add") v.innerHTML = renderAdd();
+    else v.innerHTML = renderImport();
+    bind();
+  }
+
+  function renderLearn(){
+    var inC = cards.filter(function(c){ return inCat(c, learnCat); }), p = pending(learnCat), known = inC.length - p.length, pk = catPicker("l-cat", learnCat, "filter");
+    if(!cards.length){
+      return '<div class="card empty"><h2>Nie masz jeszcze fiszek</h2><p class="meta">Dodaj pierwszą fiszkę albo zaimportuj listę.</p><div class="row" style="justify-content:center"><button class="btn" data-go="add">Dodaj fiszkę</button><button class="btn ghost" data-go="import">Importuj</button></div></div>';
+    }
+    if(!p.length){
+      return pk + '<div class="card empty"><h2>' + (inC.length ? "Wszystkie fiszki z tej kategorii już znasz" : "Ta kategoria jest pusta") + '</h2><p class="meta">Dodaj nowe albo wróć do nauki wybranych fiszek na liście.</p><div class="row" style="justify-content:center"><button class="btn" data-go="add">Dodaj fiszkę</button><button class="btn ghost" data-go="list">Zobacz listę</button></div></div>';
+    }
+    if(!cur || !getCard(cur) || getCard(cur).known) pickNext();
+    var c = getCard(cur);
+    var html = pk + '<div class="stats"><span>Do nauki: <b>' + p.length + '</b></span><span>Znam: <b>' + known + '</b></span><span>Razem: <b>' + inC.length + '</b></span></div>';
+    html += '<div class="card"><div class="meta">Jak to jest po hiszpańsku?</div><p class="def">' + esc(c.pl) + '</p>';
+    html += '<input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Wpisz po hiszpańsku"' + (result === "ok" || result === "shown" ? " disabled" : "") + '>';
+    if(result === "ok") html += '<div class="fb ok">Dobrze!<span class="ans">' + esc(c.es) + '</span></div>';
+    if(result === "bad") html += '<div class="fb bad">Jeszcze nie. Spróbuj ponownie albo pokaż odpowiedź.</div>';
+    if(result === "accent") html += '';
+    if(result === "shown") html += '<div class="fb bad">Odpowiedź:<span class="ans">' + esc(c.es) + '</span></div>';
+    html += '<div class="row">';
+    if(result === "ok" || result === "shown"){
+      html += '<button class="btn" id="next">Następna</button>';
+    } else {
+      html += '<button class="btn" id="check">Sprawdź</button><button class="btn ghost" id="show">Pokaż odpowiedź</button>';
+    }
+    html += '<button class="btn known" id="known">Już to znam</button></div>';
+    html += '<p class="hint">„Już to znam” ukrywa fiszkę z nauki. Zawsze możesz ją przywrócić w zakładce Moje fiszki.</p></div>';
+    return html;
+  }
+
+  function inCat(c, v){ return !v || v === "all" || (v === "__none" ? !c.cat : c.cat === v); }
+  function catCount(v){ return cards.filter(function(c){ return inCat(c, v); }).length; }
+  function catVal(v){ return v === "__none" ? "" : v; }
+  function twice(b, key){
+    if(armed === key){ armed = null; return true; }
+    armed = key; var t = b.textContent; b.textContent = "Na pewno?";
+    setTimeout(function(){ if(armed === key){ armed = null; if(b.isConnected) b.textContent = t; } }, 3000);
+    return false;
+  }
+  function catPicker(id, val, mode){
+    if(mode === "assign" && val !== "__none" && cats.indexOf(val) === -1){ val = cats[0] || "__none"; addCat = val; }
+    var o = mode === "filter" ? '<option value="all"' + (val === "all" ? " selected" : "") + '>Wszystkie kategorie (' + cards.length + ')</option>' : "";
+    cats.forEach(function(n){ o += '<option value="' + esc(n) + '"' + (val === n ? " selected" : "") + '>' + esc(n) + ' (' + catCount(n) + ')</option>'; });
+    if(mode === "assign" || catCount("__none") || val === "__none") o += '<option value="__none"' + (val === "__none" ? " selected" : "") + '>Bez kategorii (' + catCount("__none") + ')</option>';
+    return '<div class="catbar"><label for="' + id + '">Kategoria</label><select id="' + id + '">' + o + '</select></div>';
+  }
+  function renderNewCat(){
+    return '<div class="row newcat"><input type="text" id="nc" maxlength="40" autocomplete="off" placeholder="Nowa kategoria, np. Przymiotniki"><button class="btn ghost" id="ncBtn">Utwórz kategorię</button></div>';
+  }
+  function bindNewCat(){
+    var b = $("ncBtn"); if(!b) return;
+    var go = function(){
+      var n = $("nc").value.trim().slice(0, 40);
+      if(!n){ $("nc").focus(); return; }
+      if(cats.some(function(x){ return x.toLowerCase() === n.toLowerCase(); })){ toast("Taka kategoria już istnieje"); return; }
+      cats.push(n); addCat = n; if(tab === "list") listCat = n;
+      save(); render(); toast("Utworzono kategorię: " + n);
+    };
+    b.onclick = go;
+    $("nc").onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); go(); } };
+  }
+  function renderChips(){
+    var chip = function(v, label){ return '<button class="chip' + (listCat === v ? " on" : "") + '" data-cat="' + esc(v) + '">' + esc(label) + ' <span>' + catCount(v) + '</span></button>'; };
+    var h = '<div class="chips">' + chip("all", "Wszystkie");
+    cats.forEach(function(n){ h += chip(n, n); });
+    if(catCount("__none")) h += chip("__none", "Bez kategorii");
+    h += '</div><p class="hint" style="margin:-4px 0 10px">Przeciągnij fiszkę na kategorię, aby ją tam przenieść. Możesz też zaznaczyć kilka fiszek i użyć przycisku Przenieś.</p>';
+    if(listCat !== "all" && listCat !== "__none"){
+      h += '<div class="row" style="margin:0 0 12px"><input type="text" id="rn" maxlength="40" value="' + esc(listCat) + '" style="flex:1;min-width:140px;width:auto"><button class="btn small ghost" id="rnBtn">Zmień nazwę</button><button class="btn small danger" id="delCat">Usuń kategorię</button></div>';
+    }
+    return h + renderNewCat() + '<div style="height:14px"></div>';
+  }
+  function bulkBar(items){
+    if(!items.length) return "";
+    var n = Object.keys(sel).filter(function(k){ return sel[k] && getCard(k); }).length;
+    var h = '<div class="row bulk"><button class="btn small ghost" id="selAll">Zaznacz widoczne</button>';
+    if(n){
+      var o = ""; cats.forEach(function(x){ o += '<option value="' + esc(x) + '">' + esc(x) + '</option>'; });
+      o += '<option value="__none">Bez kategorii</option>';
+      h += '<span class="meta">Zaznaczone: <b>' + n + '</b></span><select id="mvCat" aria-label="Przenieś do kategorii">' + o + '</select><button class="btn small" id="mvBtn">Przenieś</button><button class="btn small ghost" id="selNone">Odznacz</button>';
+    }
+    return h + '</div>';
+  }
+  function moveCards(ids, tv){
+    var name = catVal(tv), n = 0;
+    ids.forEach(function(id){ var c = getCard(id); if(c && (c.cat || "") !== name){ c.cat = name; n++; } });
+    sel = {}; save(); render(); toast("Przeniesiono fiszek: " + n + " do: " + (name || "Bez kategorii"));
+  }
+  function bindList(){
+    bindNewCat();
+    document.querySelectorAll("[data-cat]").forEach(function(b){
+      b.onclick = function(){ listCat = b.dataset.cat; render(); };
+      b.ondragover = function(e){ if(b.dataset.cat !== "all"){ e.preventDefault(); b.classList.add("over"); } };
+      b.ondragleave = function(){ b.classList.remove("over"); };
+      b.ondrop = function(e){
+        e.preventDefault(); b.classList.remove("over");
+        if(b.dataset.cat === "all") return;
+        var id = e.dataTransfer.getData("text/plain");
+        var ids = sel[id] ? Object.keys(sel).filter(function(k){ return sel[k]; }) : [id];
+        moveCards(ids, b.dataset.cat);
+      };
+    });
+    document.querySelectorAll("[data-drag]").forEach(function(li){
+      li.ondragstart = function(e){ e.dataTransfer.setData("text/plain", li.dataset.drag); e.dataTransfer.effectAllowed = "move"; li.classList.add("drag"); };
+      li.ondragend = function(){ li.classList.remove("drag"); };
+    });
+    document.querySelectorAll("[data-sel]").forEach(function(i){ i.onchange = function(){ sel[i.dataset.sel] = i.checked; render(); }; });
+    if($("selAll")) $("selAll").onclick = function(){ document.querySelectorAll("[data-sel]").forEach(function(i){ sel[i.dataset.sel] = true; }); render(); };
+    if($("selNone")) $("selNone").onclick = function(){ sel = {}; render(); };
+    if($("mvBtn")) $("mvBtn").onclick = function(){
+      var ids = Object.keys(sel).filter(function(k){ return sel[k]; });
+      moveCards(ids, $("mvCat").value);
+    };
+    if($("rnBtn")) $("rnBtn").onclick = function(){
+      var nn = $("rn").value.trim().slice(0, 40), old = listCat;
+      if(!nn || nn === old) return;
+      if(cats.some(function(x){ return x !== old && x.toLowerCase() === nn.toLowerCase(); })){ toast("Taka kategoria już istnieje"); return; }
+      cats[cats.indexOf(old)] = nn;
+      cards.forEach(function(c){ if(c.cat === old) c.cat = nn; });
+      if(learnCat === old) learnCat = nn; if(T.off[old]){ delete T.off[old]; T.off[nn] = true; } if(addCat === old) addCat = nn;
+      listCat = nn; save(); render(); toast("Zmieniono nazwę kategorii");
+    };
+    if($("delCat")) $("delCat").onclick = function(){
+      if(!twice($("delCat"), "dc")) return;
+      var old = listCat;
+      cats = cats.filter(function(x){ return x !== old; });
+      cards.forEach(function(c){ if(c.cat === old) c.cat = ""; });
+      if(learnCat === old) learnCat = "all"; delete T.off[old];
+      listCat = "all"; save(); render(); toast("Usunięto kategorię. Jej fiszki trafiły do: Bez kategorii");
+    };
+  }
+  function shuffle(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function testPool(){ return (T.pool === "all" ? cards : pending()).filter(function(c){ return !T.off[c.cat || "__none"]; }); }
+  function startTest(ids){ T.ids = ids; T.idx = 0; T.results = []; T.phase = "run"; }
+
+  function testCats(){
+    var rows = cats.map(function(n){ return [n, n]; });
+    if(catCount("__none")) rows.push(["__none", "Bez kategorii"]);
+    var h = '<fieldset class="tcats"><legend>Z których kategorii</legend>';
+    rows.forEach(function(r){
+      var cnt = cards.filter(function(c){ return (c.cat || "__none") === r[0] && (T.pool === "all" || !c.known); }).length;
+      h += '<label class="tc"><input type="checkbox" data-tc="' + esc(r[0]) + '"' + (T.off[r[0]] ? "" : " checked") + '><span>' + esc(r[1]) + '</span><em>' + cnt + '</em></label>';
+    });
+    return h + '<div class="row" style="margin-top:8px"><button class="btn small ghost" id="tcAll">Zaznacz wszystkie</button><button class="btn small ghost" id="tcNone">Odznacz wszystkie</button></div></fieldset>';
+  }
+  function renderTest(){
+    if(T.phase === "setup"){
+      var avail = testPool().length, qn = Math.min(T.n, avail);
+      var h = '<div class="card"><h2 class="s">Test</h2><p class="meta" style="margin-top:0">Odpowiadasz na kolejne pytania bez podpowiedzi. Wynik i poprawne odpowiedzi zobaczysz dopiero na końcu.</p>';
+      h += testCats();
+      h += '<label for="t-n">Liczba pytań</label><select id="t-n">' + [10,20,30,50].map(function(n){ return '<option value="' + n + '"' + (T.n === n ? ' selected' : '') + '>' + n + '</option>'; }).join("") + '</select>';
+      h += '<label for="t-pool">Z których fiszek</label><select id="t-pool"><option value="all"' + (T.pool === "all" ? " selected" : "") + '>Ze wszystkich</option><option value="learn"' + (T.pool === "learn" ? " selected" : "") + '>Tylko z tych, których jeszcze nie znam</option></select>';
+      h += '<p class="hint">Dostępnych fiszek: <b>' + avail + '</b>. Pytań w teście: <b>' + qn + '</b>.</p>';
+      h += '<div class="row"><button class="btn" id="tStart"' + (avail ? "" : " disabled") + '>Zacznij test</button></div></div>';
+      return h;
+    }
+    if(T.phase === "run"){
+      var c = getCard(T.ids[T.idx]);
+      if(!c){ T.phase = "setup"; return renderTest(); }
+      var total = T.ids.length, last = T.idx === total - 1;
+      return '<div class="stats"><span>Pytanie <b>' + (T.idx + 1) + '</b> z <b>' + total + '</b></span></div>' +
+        '<div class="bar"><i style="width:' + Math.round(T.idx / total * 100) + '%"></i></div>' +
+        '<div class="card"><div class="meta">Jak to jest po hiszpańsku?</div><p class="def">' + esc(c.pl) + '</p>' +
+        '<input type="text" id="t-ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Wpisz po hiszpańsku">' +
+        '<div class="row"><button class="btn" id="tNext">' + (last ? "Zakończ test" : "Dalej") + '</button><button class="btn ghost" id="tAbort">Przerwij test</button></div></div>';
+    }
+    var res = T.results, total2 = res.length;
+    var ok = res.filter(function(r){ return r.r !== "wrong"; }).length;
+    var pct = total2 ? Math.round(ok / total2 * 100) : 0;
+    var msg = pct >= 90 ? "Świetnie!" : pct >= 70 ? "Dobry wynik." : pct >= 50 ? "Całkiem nieźle, jeszcze kilka powtórek." : "Warto jeszcze poćwiczyć w trybie nauki.";
+    var h2 = '<div class="card" style="text-align:center"><div class="meta">Twój wynik</div><div class="score">' + ok + ' / ' + total2 + '</div><p class="def" style="margin:8px 0 0">' + pct + '%. ' + msg + '</p></div>';
+    var issues = res.filter(function(r){ return r.r !== "exact"; });
+    if(issues.length){
+      h2 += '<h2 class="s" style="margin:20px 0 6px">Do poprawy</h2><div class="card" style="padding:6px 18px"><ul class="list">';
+      issues.forEach(function(r){
+        h2 += '<li class="item"><div class="t"><div class="pl">' + esc(r.pl) + '</div><div class="es">' + esc(r.es) + (r.r === "accent" ? '<span class="badge">zaliczone, popraw akcenty</span>' : '') + '</div><div class="meta">Twoja odpowiedź: ' + (r.given ? esc(r.given) : "brak") + '</div></div></li>';
+      });
+      h2 += '</ul></div>';
+    } else {
+      h2 += '<p class="meta" style="text-align:center">Bez żadnego błędu.</p>';
+    }
+    var wrongN = res.filter(function(r){ return r.r === "wrong"; }).length;
+    h2 += '<div class="row"><button class="btn" id="tNew">Nowy test</button>' + (wrongN ? '<button class="btn ghost" id="tRetry">Powtórz błędne (' + wrongN + ')</button>' : '') + '</div>';
+    return h2;
+  }
+
+  function renderList(){
+    var q = listQuery.toLowerCase();
+    var items = cards.filter(function(c){
+      if(!inCat(c, listCat)) return false;
+      if(listFilter === "learn" && c.known) return false;
+      if(listFilter === "known" && !c.known) return false;
+      if(q && (c.pl + " " + c.es).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+    var html = renderChips() + '<div class="stats"><span>Razem: <b>' + cards.length + '</b></span><span>Do nauki: <b>' + pending().length + '</b></span><span>Znam: <b>' + (cards.length - pending().length) + '</b></span></div>';
+    html += '<div class="filters"><input type="text" id="q" placeholder="Szukaj w fiszkach" value="' + esc(listQuery) + '">';
+    [["all","Wszystkie"],["learn","Do nauki"],["known","Znam"]].forEach(function(f){
+      html += '<button class="btn small ' + (listFilter === f[0] ? "" : "ghost") + '" data-filter="' + f[0] + '">' + f[1] + '</button>';
+    });
+    html += '</div>' + bulkBar(items) + '<div class="card" style="padding:6px 18px">';
+    if(!items.length){
+      html += '<div class="empty"><p class="meta" style="margin:0">' + (cards.length ? "Brak fiszek pasujących do filtra." : "Lista jest pusta. Dodaj pierwszą fiszkę.") + '</p></div>';
+    } else {
+      html += '<ul class="list">';
+      items.forEach(function(c){
+        if(editId === c.id){
+          html += '<li class="item" style="display:block"><label for="e-pl">Definicja po polsku</label><input type="text" id="e-pl" value="' + esc(c.pl) + '"><label for="e-es">Tłumaczenie po hiszpańsku</label><input type="text" id="e-es" value="' + esc(c.es) + '"><div class="row"><button class="btn small" data-save="' + c.id + '">Zapisz</button><button class="btn small ghost" data-cancel="1">Anuluj</button></div></li>';
+          return;
+        }
+        html += '<li class="item' + (c.known ? " is-known" : "") + '" draggable="true" data-drag="' + c.id + '"><label class="chk"><input type="checkbox" data-sel="' + c.id + '"' + (sel[c.id] ? " checked" : "") + ' aria-label="Zaznacz fiszkę"></label><div class="t"><div class="pl">' + esc(c.pl) + '</div><div class="es">' + esc(c.es) + (c.known ? '<span class="badge">znam</span>' : '') + '</div><div class="meta">' + esc(c.cat || "Bez kategorii") + '</div></div><div class="acts">';
+        html += '<button class="btn small ghost" data-toggle="' + c.id + '">' + (c.known ? "Wróć do nauki" : "Już znam") + '</button>';
+        html += '<button class="btn small ghost" data-edit="' + c.id + '">Edytuj</button>';
+        html += '<button class="btn small danger" data-del="' + c.id + '">Usuń</button></div></li>';
+      });
+      html += '</ul>';
+    }
+    html += '</div>';
+    if(cards.some(function(c){return c.known;})){
+      html += '<div class="row"><button class="btn ghost" id="resetKnown">Przywróć wszystkie do nauki</button></div>';
+    }
+    return html;
+  }
+
+  function renderAdd(){
+    return '<div class="card"><h2 class="s">Nowa fiszka</h2>' + catPicker("a-cat", addCat, "assign") + renderNewCat() +
+      '<label for="n-pl">Definicja po polsku</label><input type="text" id="n-pl" autocomplete="off" placeholder="np. miejsce, gdzie kupujemy chleb">' +
+      '<label for="n-es">Tłumaczenie po hiszpańsku</label><input type="text" id="n-es" autocomplete="off" autocapitalize="off" placeholder="np. la panadería">' +
+      '<p class="hint">Jeśli możliwych jest kilka poprawnych odpowiedzi, rozdziel je ukośnikiem: <b>el profesor / la profesora</b>.</p>' +
+      '<div class="row"><button class="btn" id="addBtn">Dodaj fiszkę</button></div></div>';
+  }
+
+  function renderImport(){
+    return '<div class="card"><h2 class="s">Importuj fiszki</h2>' +
+      '<p class="meta" style="margin-top:0">Wklej listę: jedna fiszka w linii, w formacie <b>definicja po polsku ; słowo po hiszpańsku</b>. Możesz też użyć tabulatora lub znaku |, więc zadziała kopiowanie z Excela, Arkuszy Google i Quizleta.</p>' +
+      catPicker("a-cat", addCat, "assign") + renderNewCat() + '<label for="imp">Lista fiszek</label><textarea id="imp" placeholder="miejsce, gdzie kupujemy chleb ; la panadería&#10;pora roku po wiośnie ; el verano"></textarea>' +
+      '<div class="row"><button class="btn" id="impBtn">Importuj</button>' +
+      '<label class="btn ghost" style="margin:0;display:inline-block;cursor:pointer">Wczytaj plik (.csv, .txt)<input type="file" id="file" accept=".csv,.txt,.tsv,text/plain,text/csv" hidden></label></div>' +
+      '<p class="hint">Duplikaty (ta sama definicja i tłumaczenie) są pomijane.</p></div>' +
+      '<hr><div class="card"><h2 class="s">Kopia zapasowa</h2>' +
+      '<p class="meta" style="margin-top:0">Pobierz wszystkie fiszki razem z informacją, które już znasz, albo wczytaj wcześniejszą kopię.</p>' +
+      '<div class="row"><button class="btn ghost" id="exportBtn">Skopiuj fiszki jako tekst</button><button class="btn ghost" id="exportJson">Skopiuj kopię (JSON)</button></div>' +
+      '<label for="bak">Wklej kopię JSON, aby ją wczytać</label><textarea id="bak" style="min-height:80px"></textarea>' +
+      '<div class="row"><button class="btn ghost" id="bakBtn">Wczytaj kopię</button></div></div>';
+  }
+
+  // --- import parsing ---
+  function parseLines(text){
+    var out = [];
+    text.split(/\r?\n/).forEach(function(line){
+      line = line.trim(); if(!line) return;
+      var parts = null;
+      if(line.indexOf("\t") > -1) parts = line.split("\t");
+      else if(line.indexOf(";") > -1){ var i = line.lastIndexOf(";"); parts = [line.slice(0,i), line.slice(i+1)]; }
+      else if(line.indexOf("|") > -1){ var k = line.lastIndexOf("|"); parts = [line.slice(0,k), line.slice(k+1)]; }
+      else if(line.indexOf(",") > -1){ var m = line.lastIndexOf(","); parts = [line.slice(0,m), line.slice(m+1)]; }
+      if(!parts) return;
+      var pl = parts[0].trim().replace(/^"|"$/g,""), es = parts[1].trim().replace(/^"|"$/g,"");
+      if(pl && es) out.push({pl:pl, es:es});
+    });
+    return out;
+  }
+  function addMany(list){
+    var added = 0;
+    list.forEach(function(x){
+      var dup = cards.some(function(c){ return base(c.pl) === base(x.pl) && base(c.es) === base(x.es); });
+      if(!dup){ var cc = x.cat || ""; if(cc && cats.indexOf(cc) === -1) cats.push(cc); cards.push({id:uid(), pl:x.pl, es:x.es, known:!!x.known, cat:cc}); added++; }
+    });
+    save();
+    return added;
+  }
+  function copyText(t, okMsg){
+    function fallback(){
+      var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); toast(okMsg); }catch(e){ toast("Nie udało się skopiować"); }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){ toast(okMsg); }, fallback);
+    } else fallback();
+  }
+
+  // --- events ---
+  function $(id){ return document.getElementById(id); }
+  function doCheck(){
+    var c = getCard(cur), inp = $("ans"); if(!c || !inp) return;
+    var val = inp.value.trim(); if(!val){ inp.focus(); return; }
+    var r = check(val, c.es);
+    if(r === "wrong"){ result = "bad"; render(); var i2 = $("ans"); i2.value = val; i2.classList.add("bad"); i2.focus(); i2.select(); }
+    else { result = "ok"; render(); var i3 = $("ans"); i3.value = val; i3.classList.add("ok"); if(r === "accent") toast("Prawie idealnie. Zwróć uwagę na akcenty: " + c.es); var n = $("next"); if(n) n.focus(); }
+  }
+  function bind(){
+    document.querySelectorAll("[data-go]").forEach(function(b){ b.onclick = function(){ tab = b.dataset.go; render(); }; });
+    if($("a-cat")) $("a-cat").onchange = function(){ addCat = this.value; };
+    if(tab !== "list") bindNewCat();
+    if(tab === "learn"){
+      var inp = $("ans");
+      if(inp){
+        if(!inp.disabled) inp.focus();
+        inp.onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); doCheck(); } };
+      }
+      if($("l-cat")) $("l-cat").onchange = function(){ learnCat = this.value; cur = null; result = null; render(); };
+      if($("check")) $("check").onclick = doCheck;
+      if($("show")) $("show").onclick = function(){ result = "shown"; render(); var n = $("next"); if(n) n.focus(); };
+      if($("next")) $("next").onclick = function(){ pickNext(); render(); };
+      if($("known")) $("known").onclick = function(){
+        var c = getCard(cur); if(c){ c.known = true; save(); toast("Ukryto: " + c.es.split("/")[0].trim()); }
+        pickNext(); render();
+      };
+      document.onkeydown = function(e){
+        if(tab === "learn" && e.key === "Enter" && $("next") && document.activeElement !== $("next") && document.activeElement.tagName !== "BUTTON"){ e.preventDefault(); $("next").click(); }
+      };
+    } else { document.onkeydown = null; }
+    if(tab === "test"){
+      if(T.phase === "setup"){
+        document.querySelectorAll("[data-tc]").forEach(function(i){ i.onchange = function(){ if(i.checked) delete T.off[i.dataset.tc]; else T.off[i.dataset.tc] = true; render(); }; });
+        $("tcAll").onclick = function(){ T.off = {}; render(); };
+        $("tcNone").onclick = function(){ cats.forEach(function(n){ T.off[n] = true; }); T.off["__none"] = true; render(); };
+        $("t-n").onchange = function(){ T.n = parseInt(this.value, 10); render(); };
+        $("t-pool").onchange = function(){ T.pool = this.value; render(); };
+        $("tStart").onclick = function(){
+          var ids = shuffle(testPool()).slice(0, T.n).map(function(c){ return c.id; });
+          if(!ids.length) return; startTest(ids); render();
+        };
+      } else if(T.phase === "run"){
+        var ti = $("t-ans"); ti.focus();
+        var nextQ = function(){
+          var c = getCard(T.ids[T.idx]), val = ti.value.trim();
+          var r = val ? check(val, c.es) : "wrong";
+          T.results.push({id:c.id, pl:c.pl, es:c.es, given:val, r:r});
+          T.idx++;
+          if(T.idx >= T.ids.length) T.phase = "done";
+          render();
+        };
+        ti.onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); nextQ(); } };
+        $("tNext").onclick = nextQ;
+        $("tAbort").onclick = function(){ if(twice($("tAbort"), "abort")){ T.phase = "setup"; render(); } };
+      } else {
+        $("tNew").onclick = function(){ T.phase = "setup"; render(); };
+        if($("tRetry")) $("tRetry").onclick = function(){
+          var ids = T.results.filter(function(r){ return r.r === "wrong" && getCard(r.id); }).map(function(r){ return r.id; });
+          if(!ids.length){ T.phase = "setup"; render(); return; }
+          startTest(shuffle(ids)); render();
+        };
+      }
+    }
+    if(tab === "list"){ bindList();
+      if($("q")) $("q").oninput = function(){
+        listQuery = this.value; var pos = this.selectionStart; render(); var q = $("q"); q.focus(); try{ q.setSelectionRange(pos,pos); }catch(e){}
+      };
+      document.querySelectorAll("[data-filter]").forEach(function(b){ b.onclick = function(){ listFilter = b.dataset.filter; render(); }; });
+      document.querySelectorAll("[data-toggle]").forEach(function(b){ b.onclick = function(){
+        var c = getCard(b.dataset.toggle); c.known = !c.known; save(); if(!c.known && !cur) cur = null; render();
+      }; });
+      document.querySelectorAll("[data-del]").forEach(function(b){ b.onclick = function(){
+        if(!twice(b, "del" + b.dataset.del)) return;
+        cards = cards.filter(function(c){ return c.id !== b.dataset.del; }); if(cur === b.dataset.del) cur = null; save(); render();
+      }; });
+      document.querySelectorAll("[data-edit]").forEach(function(b){ b.onclick = function(){ editId = b.dataset.edit; render(); }; });
+      document.querySelectorAll("[data-cancel]").forEach(function(b){ b.onclick = function(){ editId = null; render(); }; });
+      document.querySelectorAll("[data-save]").forEach(function(b){ b.onclick = function(){
+        var pl = $("e-pl").value.trim(), es = $("e-es").value.trim();
+        if(!pl || !es){ toast("Uzupełnij oba pola"); return; }
+        var c = getCard(b.dataset.save); c.pl = pl; c.es = es; editId = null; save(); render(); toast("Zapisano");
+      }; });
+      if($("resetKnown")) $("resetKnown").onclick = function(){ cards.forEach(function(c){ c.known = false; }); save(); render(); toast("Wszystkie fiszki wróciły do nauki"); };
+    }
+    if(tab === "add"){
+      var add = function(){
+        var pl = $("n-pl").value.trim(), es = $("n-es").value.trim();
+        if(!pl || !es){ toast("Uzupełnij oba pola"); return; }
+        var n = addMany([{pl:pl, es:es, cat:catVal(addCat)}]);
+        if(!n){ toast("Taka fiszka już istnieje"); return; }
+        $("n-pl").value = ""; $("n-es").value = ""; $("n-pl").focus(); toast("Dodano fiszkę");
+      };
+      $("addBtn").onclick = add;
+      $("n-es").onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); add(); } };
+      $("n-pl").focus();
+    }
+    if(tab === "import"){
+      $("impBtn").onclick = function(){
+        var list = parseLines($("imp").value);
+        if(!list.length){ toast("Nie znaleziono fiszek. Użyj formatu: definicja ; tłumaczenie"); return; }
+        list.forEach(function(x){ x.cat = catVal(addCat); }); var n = addMany(list); $("imp").value = "";
+        toast("Zaimportowano: " + n + (list.length - n ? " (pominięto duplikaty: " + (list.length - n) + ")" : ""));
+      };
+      $("file").onchange = function(){
+        var f = this.files[0]; if(!f) return;
+        var r = new FileReader();
+        r.onload = function(){ $("imp").value = String(r.result); toast("Wczytano plik. Kliknij Importuj."); };
+        r.readAsText(f);
+      };
+      $("exportBtn").onclick = function(){
+        copyText(cards.map(function(c){ return c.pl + " ; " + c.es; }).join("\n"), "Skopiowano listę fiszek");
+      };
+      $("exportJson").onclick = function(){ copyText(JSON.stringify(cards), "Skopiowano kopię zapasową"); };
+      $("bakBtn").onclick = function(){
+        try{
+          var d = JSON.parse($("bak").value);
+          if(!Array.isArray(d)) throw 0;
+          var n = addMany(d.filter(function(x){ return x && x.pl && x.es; }));
+          $("bak").value = ""; toast("Wczytano fiszek: " + n);
+        }catch(e){ toast("To nie wygląda na poprawną kopię"); }
+      };
+    }
+  }
+
+  document.querySelectorAll("nav button").forEach(function(b){
+    b.onclick = function(){ tab = b.dataset.tab; editId = null; if(tab === "learn") result = result === "bad" ? null : result; render(); };
+  });
+  load(); render();
+})();
+</script>
+</body>
+</html>
