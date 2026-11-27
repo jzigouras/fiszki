@@ -5,7 +5,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fiszki</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Newsreader:wght@400;500;600&display=swap">
 <style>
 :root{
   --bg:#f4f1ed; --surface:#faf8f5; --ink:#1a1a1a; --muted:#6b645f; --line:#ddd6d0;
@@ -31,7 +30,7 @@
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Newsreader",Georgia,"Times New Roman",serif;font-size:18px;font-weight:400;line-height:1.5;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;font-weight:400;line-height:1.5;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"lnum" 1,"tnum" 1}
 .wrap{max-width:720px;margin:0 auto;padding:20px 16px 48px}
 h1{font-size:1.9rem;margin:0 0 4px;font-weight:500}
 .sub{color:var(--muted);margin:0 0 20px}
@@ -40,7 +39,7 @@ nav button{background:none;border:0;padding:10px 14px;font:inherit;font-weight:6
 nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--wine)}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px}
-.def{font-family:"Newsreader",Georgia,serif;font-size:1.55rem;line-height:1.35;margin:6px 0 20px}
+.def{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:1.55rem;line-height:1.35;margin:6px 0 20px}
 .meta{color:var(--muted);font-size:.9rem}
 input[type=text],textarea{width:100%;font:inherit;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 input[type=text]{font-size:1.15rem}
@@ -54,7 +53,7 @@ textarea{min-height:140px;resize:vertical}
 .btn.danger{background:transparent;border-color:var(--bad);color:var(--bad)}
 .fb{margin-top:14px;padding:12px 14px;border-radius:10px;font-weight:600}
 .fb.ok{background:var(--ok-bg);color:var(--ok)} .fb.bad{background:var(--bad-bg);color:var(--bad)}
-.fb .ans{font-family:"Newsreader",Georgia,serif;font-size:1.3rem;display:block;margin-top:2px}
+.fb .ans{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:1.3rem;display:block;margin-top:2px}
 label{display:block;font-weight:600;margin:14px 0 6px}
 .hint{color:var(--muted);font-size:.9rem;margin-top:6px}
 .stats{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px;color:var(--muted)}
@@ -63,7 +62,7 @@ label{display:block;font-weight:600;margin:14px 0 6px}
 .item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
 .item:last-child{border-bottom:0}
 .item .t{min-width:0}
-.item .pl{font-family:"Newsreader",Georgia,serif;font-size:1.05rem}
+.item .pl{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:1.05rem}
 .item .es{font-weight:600}
 .item.is-known .es,.item.is-known .pl{opacity:.55}
 .item .acts{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
@@ -107,23 +106,25 @@ input.bad,.fb.bad,.grade.bad{background:var(--bad-bg);color:var(--bad);border-co
 input.warn,.fb.warn,.grade.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
 input.blank,.fb.blank,.grade.blank{background:var(--blank-bg);color:var(--blank);border-color:var(--blank)}
 .verb-table input.bad{border-style:solid}.grade{padding:7px 9px;border-radius:7px}.grade .verb-note{color:inherit}.verb-note.ok{color:var(--ok)}.verb-note.bad{color:var(--bad)}.verb-note.warn{color:var(--warn)}.verb-note.blank{color:var(--blank)}
+
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.top h1{font-weight:650}.compact-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 16px}.compact-filters .catbar{margin:0}.compact-filters label{display:none}.compact-filters select{font-size:.9rem;padding:9px 30px 9px 10px}.list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.list-head h2{margin:0}.fold{margin-top:14px}.fold summary{cursor:pointer;color:var(--muted);font-weight:550;padding:8px 0}.item details summary{cursor:pointer;color:var(--muted);font-size:.9rem}.item details .acts{margin-top:8px}.manage-off .chk{display:none}.manage-off .bulk{display:none}nav button{padding:10px 12px;font-size:.95rem}input[type=text]{font-size:1rem}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Fiszki</h1>
+  <header class="top"><h1>Fiszki</h1><button class="btn small ghost" id="account">Konto</button></header>
   <nav role="tablist">
     <button role="tab" data-tab="learn">Nauka</button>
     <button role="tab" data-tab="test">Test</button>
     <button role="tab" data-tab="list">Moje fiszki</button>
     <button role="tab" data-tab="add">Dodaj</button>
-    <button role="tab" data-tab="import">Import i kopia</button>
-    <button role="tab" data-tab="sync">Synchronizacja</button>
+    <button role="tab" data-tab="import">Import</button>
   </nav>
   <main id="view"></main>
 </div>
 <div id="toast" class="toast" hidden></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
   var KEY = "fiszki-es-v1";
@@ -164,7 +165,7 @@ input.blank,.fb.blank,.grade.blank{background:var(--blank-bg);color:var(--blank)
     save();
   }
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(cards)); if(ready) localStorage.setItem(KEY2, JSON.stringify(cats)); }catch(e){}
-    if(ready && !noTouch) touch(); }
+    if(ready && !noTouch) { localTs = Date.now(); persistTs(); cloudChanged(); } }
 
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function toast(msg){
@@ -351,116 +352,23 @@ input.blank,.fb.blank,.grade.blank{background:var(--blank-bg);color:var(--blank)
       listCat = "all"; save(); render(); toast("Usunięto kategorię. Jej fiszki trafiły do: Bez kategorii");
     };
   }
-  function loadSync(){
-    try{ var s = JSON.parse(localStorage.getItem(SYNC_KEY) || "null"); if(s && s.token && s.gist) sync = {token:s.token, gist:s.gist, auto:s.auto !== false}; }catch(e){}
-    try{ localTs = parseInt(localStorage.getItem(TS_KEY) || "0", 10) || 0; }catch(e){}
-  }
-  function saveSync(){
-    try{ if(sync.token && sync.gist) localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); else localStorage.removeItem(SYNC_KEY); }catch(e){}
-  }
-  function persistTs(){ try{ localStorage.setItem(TS_KEY, String(localTs)); }catch(e){} }
-  function touch(){ localTs = Date.now(); persistTs(); if(sync.token && sync.gist && sync.auto) schedulePush(); }
-  function nowTime(){ return new Date().toLocaleTimeString("pl-PL", {hour:"2-digit", minute:"2-digit"}); }
-  function setStatus(m){ syncMsg = m; var e = $("syncStatus"); if(e) e.textContent = m; }
-  function payload(){ return JSON.stringify({v:1, updatedAt:localTs, cards:cards, cats:cats}); }
-  function ghReq(method, url, body){
-    return fetch(url, {method:method, body:body, headers:{"Authorization":"Bearer " + sync.token, "Accept":"application/vnd.github+json", "Content-Type":"application/json"}})
-      .catch(function(){ throw new Error("brak połączenia z GitHubem (sprawdź internet; w wersji z linku claude.ai synchronizacja jest zablokowana)"); })
-      .then(function(r){
-        if(!r.ok) throw new Error("GitHub " + r.status + (r.status === 401 ? " (zły lub wygasły token)" : r.status === 403 ? " (token bez uprawnienia gist?)" : r.status === 404 ? " (nie znaleziono Gista lub brak dostępu)" : ""));
-        return r.json();
-      });
-  }
-  function createGist(){
-    return ghReq("POST", "https://api.github.com/gists", JSON.stringify({description:"Fiszki", public:false, files:{"fiszki.json":{content:payload()}}}))
-      .then(function(g){ sync.gist = g.id; saveSync(); });
-  }
-  function pushNow(){
-    if(!sync.token || !sync.gist) return Promise.resolve();
-    return ghReq("PATCH", "https://api.github.com/gists/" + sync.gist, JSON.stringify({files:{"fiszki.json":{content:payload()}}}));
-  }
-  function fetchGist(){
-    return ghReq("GET", "https://api.github.com/gists/" + sync.gist).then(function(g){
-      var f = g.files && g.files["fiszki.json"];
-      if(!f) throw new Error("w Giście nie ma pliku fiszki.json");
-      return f.truncated ? fetch(f.raw_url).then(function(r){ return r.text(); }) : f.content;
-    }).then(function(t){
-      var d = JSON.parse(t);
-      if(!d || !Array.isArray(d.cards)) throw new Error("nieprawidłowe dane w Giście");
-      return d;
-    });
-  }
-  function applyRemote(d){
-    cards = d.cards; if(Array.isArray(d.cats)) cats = d.cats;
-    cards.forEach(function(c){ if(c.cat && cats.indexOf(c.cat) === -1) cats.push(c.cat); });
-    localTs = d.updatedAt || Date.now(); persistTs();
-    learnCat = "all"; listCat = "all"; T.off = {}; sel = {}; cur = null; result = null;
-    noTouch = true; save(); noTouch = false;
-  }
-  function schedulePush(){
-    clearTimeout(pushTimer);
-    pushTimer = setTimeout(function(){
-      setStatus("Wysyłanie…");
-      pushNow().then(function(){ setStatus("Zapisano w GitHubie o " + nowTime()); })
-        .catch(function(e){ setStatus("Błąd: " + e.message); toast("Nie zapisano w GitHubie: " + e.message); });
-    }, 1500);
-  }
-  function initSync(){
-    if(!sync.token || !sync.gist) return;
-    fetchGist().then(function(d){
-      var rt = d.updatedAt || 0;
-      if(rt > localTs){ applyRemote(d); render(); toast("Pobrano nowsze fiszki z GitHuba"); setStatus("Pobrano z GitHuba o " + nowTime()); }
-      else if(localTs > rt && sync.auto){ return pushNow().then(function(){ setStatus("Zapisano w GitHubie o " + nowTime()); }); }
-      else setStatus("Zsynchronizowano o " + nowTime());
-    }).catch(function(e){ setStatus("Błąd: " + e.message); toast("Synchronizacja nie powiodła się: " + e.message); });
-  }
-  function renderSync(){
-    var h = '<div class="card"><h2 class="s">Synchronizacja z GitHubem</h2>';
-    if(!sync.token || !sync.gist){
-      h += '<p class="meta" style="margin-top:0">Fiszki zapisują się w prywatnym Giście na twoim koncie GitHub i ładują na każdym urządzeniu, na którym się połączysz. Token tworzysz w GitHub: Settings, Developer settings, Personal access tokens, Tokens (classic), z uprawnieniem <b>gist</b>.</p>' +
-        '<label for="s-tok">Token GitHub</label><input type="password" id="s-tok" autocomplete="off" placeholder="ghp_...">' +
-        '<label for="s-gist">ID Gista (tylko na kolejnym urządzeniu)</label><input type="text" id="s-gist" autocomplete="off" placeholder="przy pierwszym połączeniu zostaw puste">' +
-        '<p class="hint">Przy pustym ID aplikacja utworzy nowy prywatny Gist z twoimi fiszkami. Z wpisanym ID pobierze fiszki z istniejącego Gista i zastąpi nimi te na tym urządzeniu.</p>' +
-        '<div class="row"><button class="btn" id="s-conn">Połącz</button></div>';
-    } else {
-      h += '<p class="meta" style="margin-top:0">Połączono z GitHubem. <span id="syncStatus">' + esc(syncMsg) + '</span></p>' +
-        '<label for="s-gid">ID Gista (wpisz je na innym urządzeniu)</label><input type="text" id="s-gid" readonly value="' + esc(sync.gist) + '">' +
-        '<div class="row"><button class="btn small ghost" id="s-copy">Skopiuj ID</button></div>' +
-        '<label class="tc" style="margin-top:14px"><input type="checkbox" id="s-auto"' + (sync.auto ? " checked" : "") + '><span>Zapisuj automatycznie po każdej zmianie</span></label>' +
-        '<div class="row"><button class="btn" id="s-push">Wyślij teraz</button><button class="btn ghost" id="s-pull">Pobierz teraz</button><button class="btn danger" id="s-off">Rozłącz</button></div>' +
-        '<p class="hint">„Pobierz teraz” zastępuje fiszki na tym urządzeniu tymi z GitHuba. „Rozłącz” usuwa token z tego urządzenia, ale fiszki zostają.</p>';
-    }
-    return h + '</div>';
-  }
-  function bindSync(){
-    if($("s-conn")) $("s-conn").onclick = function(){
-      var tok = $("s-tok").value.trim(), gid = $("s-gist").value.trim().replace(/^.*\//, "");
-      if(!tok){ toast("Wklej token z GitHuba"); return; }
-      sync.token = tok; sync.gist = gid;
-      var b = $("s-conn"); b.disabled = true; b.textContent = "Łączenie…";
-      var p;
-      if(gid) p = fetchGist().then(function(d){ applyRemote(d); toast("Pobrano fiszki z GitHuba"); });
-      else { localTs = Date.now(); persistTs(); p = createGist().then(function(){ toast("Połączono. Utworzono prywatny Gist"); }); }
-      p.then(function(){ saveSync(); setStatus("Połączono o " + nowTime()); render(); })
-       .catch(function(e){ sync.token = ""; sync.gist = ""; toast("Nie udało się połączyć: " + e.message); b.disabled = false; b.textContent = "Połącz"; });
-    };
-    if($("s-copy")) $("s-copy").onclick = function(){ copyText(sync.gist, "Skopiowano ID Gista"); };
-    if($("s-auto")) $("s-auto").onchange = function(){ sync.auto = this.checked; saveSync(); };
-    if($("s-push")) $("s-push").onclick = function(){
-      localTs = Date.now(); persistTs(); setStatus("Wysyłanie…");
-      pushNow().then(function(){ setStatus("Wysłano o " + nowTime()); toast("Wysłano do GitHuba"); })
-        .catch(function(e){ setStatus("Błąd: " + e.message); toast("Nie wysłano: " + e.message); });
-    };
-    if($("s-pull")) $("s-pull").onclick = function(){
-      if(!twice($("s-pull"), "pull")) return;
-      fetchGist().then(function(d){ applyRemote(d); setStatus("Pobrano o " + nowTime()); render(); toast("Pobrano fiszki z GitHuba"); })
-        .catch(function(e){ toast("Nie pobrano: " + e.message); });
-    };
-    if($("s-off")) $("s-off").onclick = function(){
-      if(!twice($("s-off"), "off")) return;
-      sync = {token:"", gist:"", auto:true}; saveSync(); syncMsg = ""; render(); toast("Rozłączono");
-    };
-  }
+  function loadSync(){ try{localStorage.removeItem(SYNC_KEY);localTs=Number(localStorage.getItem(TS_KEY)||0);}catch(e){} }
+  function persistTs(){try{localStorage.setItem(TS_KEY,String(localTs));}catch(e){}}
+  var db=null, user=null, cloudReady=false, dirty=false, busy=false, cloudVersion=null, cloudStatus='Lokalnie', guest=null, timer=null;
+  var redirect='https://jzigouras.github.io/fiszki/';
+  function status(m){cloudStatus=m; if($('cloudStatus'))$('cloudStatus').textContent=m; $('account').textContent=user?'Konto · '+m:'Konto';}
+  function cloudChanged(){if(!user)return;dirty=true;stash();status('Do zapisu');clearTimeout(timer);timer=setTimeout(pushCloud,500);}
+  function snapshot(){return JSON.parse(JSON.stringify({cards:cards,categories:cats}));}
+  function install(d){cards=d.cards;cats=d.categories;cur=null;result=null;learnCat=listCat='all';sel={};T.phase='setup';T.off={};noTouch=true;save();noTouch=false;render();}
+  function cacheKey(){return 'fiszki-cloud-'+user.id;}
+  function stash(){if(user)try{localStorage.setItem(cacheKey(),JSON.stringify({data:snapshot(),dirty:dirty,version:cloudVersion}));}catch(e){}}
+  async function pushCloud(){if(!user||!cloudReady||busy||!dirty)return;busy=true;var id=user.id, data=snapshot(), version=new Date().toISOString();dirty=false;status('Zapisywanie');try{
+    var q=cloudVersion===null?db.from('flashcard_data').insert({user_id:id,cards:data.cards,categories:data.categories,updated_at:version}).select():db.from('flashcard_data').update({cards:data.cards,categories:data.categories,updated_at:version}).eq('user_id',id).eq('updated_at',cloudVersion).select();
+    var r=await q;if(r.error)throw r.error;if(!r.data.length)throw new Error('Dane zmieniono na innym urządzeniu. Pobierz kopię JSON przed ponownym wczytaniem.');cloudVersion=r.data[0].updated_at;status(dirty?'Do zapisu':'Zapisano');
+  }catch(e){dirty=true;status('Błąd zapisu');toast(e.message);}finally{busy=false;stash();}if(dirty&&cloudStatus!=='Błąd zapisu')pushCloud();}
+  async function enter(u){if(user&&user.id===u.id)return;guest=snapshot();user=u;cloudReady=false;dirty=false;KEY='fiszki-es-user-'+u.id;KEY2=KEY+'-cats';status('Ładowanie');var cached=null;try{cached=JSON.parse(localStorage.getItem(cacheKey())||'null');}catch(e){}install(cached?cached.data:{cards:[],categories:guest.categories.slice()});try{var r=await db.from('flashcard_data').select('*').eq('user_id',u.id).maybeSingle();if(r.error)throw r.error;if(!user||user.id!==u.id)return;cloudVersion=r.data?r.data.updated_at:null;if(cached&&cached.dirty){install(cached.data);dirty=true;if(cached.version!==cloudVersion){cloudReady=false;status('Konflikt danych');toast('Zachowano lokalną kopię. Wyeksportuj JSON przed rozwiązaniem konfliktu.');return;}}else if(r.data){install(r.data);}else if(guest.cards.length&&confirm('Przenieść lokalne fiszki na nowe konto?')){install(guest);dirty=true;}else{dirty=true;}cloudReady=true;status('Połączono');stash();if(dirty)pushCloud();}catch(e){status('Błąd odczytu');toast(e.message);}}
+  function leave(){if(!user)return;stash();clearTimeout(timer);user=null;cloudReady=false;dirty=false;KEY='fiszki-es-v1';KEY2='fiszki-es-cats-v1';install(guest||{cards:[],categories:[]});status('Lokalnie');}
+  function initCloud(){if(!window.supabase){status('Brak połączenia');return;}db=window.supabase.createClient('https://azhwnlpuqweecsfmceas.supabase.co','sb_publishable_H89ZsALBD3dayFOBvTuM8Q_Hgn1A6JM');db.auth.onAuthStateChange(function(event,session){setTimeout(function(){if(session)enter(session.user);else if(user)leave();},0);});window.addEventListener('online',pushCloud);window.addEventListener('pagehide',stash);}
   function shuffle(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function testPool(){ return (T.pool === "all" ? cards : pending()).filter(function(c){ return !T.off[c.cat || "__none"]; }); }
   function startTest(ids){ T.ids = ids; T.idx = 0; T.results = []; T.phase = "run"; }
@@ -806,7 +714,25 @@ input.blank,.fb.blank,.grade.blank{background:var(--blank-bg);color:var(--blank)
     if($('copyAiPrompt')) $('copyAiPrompt').onclick = function(){copyText(aiPrompts[importVerb?'verb':'normal'], 'Skopiowano prompt');};
   };
 
-  load(); render(); initSync();
+  var managing=false;
+  var listBeforeCompact=renderList;
+  renderList=function(){
+    var h=listBeforeCompact(), start=h.indexOf('<div class="card" style="padding:6px 18px">');
+    if(start<0)return h;
+    var items=cards.filter(function(c){return inCat(c,listCat)&&(listFilter==='all'||(listFilter==='known'?c.known:!c.known))&&(!listQuery||(c.pl+' '+c.es).toLowerCase().includes(listQuery.toLowerCase()));});
+    var known=cards.length-pending().length;
+    var head='<div class="list-head"><div><h2 class="s">Moje fiszki</h2><span class="meta">'+cards.length+' fiszek · '+known+' opanowanych</span></div><button class="btn small ghost" id="manageList">'+(managing?'Gotowe':'Zarządzaj')+'</button></div><div class="bar"><i style="width:'+(cards.length?100*known/cards.length:0)+'%"></i></div><input type="text" id="q" placeholder="Szukaj fiszek…" value="'+esc(listQuery)+'"><div class="compact-filters">'+catPicker('listCategory',listCat,'filter')+'<select id="listStatus" aria-label="Status">'+[['all','Wszystkie statusy'],['learn','Do nauki'],['known','Opanowane']].map(function(x){return '<option value="'+x[0]+'" '+(listFilter===x[0]?'selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></div>';
+    if(managing)head+=renderChips()+bulkBar(items);
+    var tail=h.slice(start);if(!managing){tail=tail.replace(/<div class="acts">([\s\S]*?)<\/div><\/li>/g,'<details><summary>Więcej</summary><div class="acts">$1</div></details></li>');tail=tail.replace(/<div class="row"><button class="btn ghost" id="resetKnown">[\s\S]*?<\/div>/,'');}
+    return head+'<div class="'+(managing?'':'manage-off')+'">'+tail+'</div>';
+  };
+  var importBeforeCompact=renderImport;
+  renderImport=function(){var h=importBeforeCompact();var i=h.indexOf('<hr>');if(i>=0)h=h.slice(0,i)+'<details class="fold"><summary>Kopie zapasowe i eksport</summary>'+h.slice(i+4)+'</details>';h=h.replace(/(<div class="row newcat">[\s\S]*?<\/div>)/,'<details class="fold"><summary>Nowa kategoria</summary>$1</details>');return h;};
+  function renderSync(){return '<div class="card"><h2 class="s">Konto</h2><p id="cloudStatus" class="meta">'+esc(cloudStatus)+'</p>'+(user?'<p>'+esc(user.email||'')+'</p><button class="btn" id="cloudSave">Zapisz teraz</button> <button class="btn ghost" id="logout">Wyloguj</button>':'<button class="btn" id="googleLogin">Kontynuuj z Google</button><hr><label for="loginEmail">Adres e-mail</label><input id="loginEmail" type="email" autocomplete="email"><button class="btn ghost" id="emailLogin">Wyślij link do logowania</button><p class="meta">Możesz również korzystać bez konta.</p>')+'<button class="btn ghost" data-go="import">Kopie zapasowe</button></div>';}
+  function bindSync(){if($('googleLogin'))$('googleLogin').onclick=async function(){if(!db)return toast('Brak połączenia');var r=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirect}});if(r.error)toast(r.error.message);};if($('emailLogin'))$('emailLogin').onclick=async function(){if(!db)return toast('Brak połączenia');if(!$('loginEmail').checkValidity()||!$('loginEmail').value)return toast('Podaj adres e-mail');var r=await db.auth.signInWithOtp({email:$('loginEmail').value.trim(),options:{emailRedirectTo:redirect}});toast(r.error?r.error.message:'Sprawdź pocztę');};if($('cloudSave'))$('cloudSave').onclick=pushCloud;if($('logout'))$('logout').onclick=async function(){if(busy)return toast('Poczekaj na zapis');await pushCloud();if(dirty&&!confirm('Nie zapisano zmian w chmurze. Wylogować?'))return;var r=await db.auth.signOut({scope:'local'});if(r.error)toast(r.error.message);};}
+  var bindCompact=bind;bind=function(){bindCompact();if($('manageList'))$('manageList').onclick=function(){managing=!managing;sel={};render();};if($('listCategory'))$('listCategory').onchange=function(){listCat=this.value;render();};if($('listStatus'))$('listStatus').onchange=function(){listFilter=this.value;render();};};
+  $('account').onclick=function(){tab='sync';render();};
+  load(); render(); initCloud();
 })();
 </script>
 </body>
