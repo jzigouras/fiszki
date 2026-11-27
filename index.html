@@ -108,6 +108,8 @@ input.blank,.fb.blank,.grade.blank{background:var(--blank-bg);color:var(--blank)
 .verb-table input.bad{border-style:solid}.grade{padding:7px 9px;border-radius:7px}.grade .verb-note{color:inherit}.verb-note.ok{color:var(--ok)}.verb-note.bad{color:var(--bad)}.verb-note.warn{color:var(--warn)}.verb-note.blank{color:var(--blank)}
 
 .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.top h1{font-weight:650}.compact-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 16px}.compact-filters .catbar{margin:0}.compact-filters label{display:none}.compact-filters select{font-size:.9rem;padding:9px 30px 9px 10px}.list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.list-head h2{margin:0}.fold{margin-top:14px}.fold summary{cursor:pointer;color:var(--muted);font-weight:550;padding:8px 0}.item details summary{cursor:pointer;color:var(--muted);font-size:.9rem}.item details .acts{margin-top:8px}.manage-off .chk{display:none}.manage-off .bulk{display:none}nav button{padding:10px 12px;font-size:.95rem}input[type=text]{font-size:1rem}
+
+html{font-size:14px}body{font-size:14px}.card{padding:18px}.wrap{padding-top:16px}nav{margin-bottom:16px}.row{gap:8px;margin-top:10px}.btn{padding:8px 13px}.btn.small{padding:5px 9px}input[type=text],textarea,select{padding:9px 11px}select{padding-right:34px}.def{font-size:1.55rem}.import-panel{display:grid;gap:12px}.import-panel .row,.import-panel .catbar,.import-panel label{margin:0}.import-panel .catbar label{margin-bottom:4px}.import-panel textarea{min-height:110px}.import-panel .ai-inline{padding:10px 12px;border:1px solid var(--line);border-radius:9px}.ai-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.ai-inline p{margin:4px 0}.ai-inline details{margin-top:5px}.import-panel summary,.category-fold summary{cursor:pointer;color:var(--muted);font-size:.9rem}.category-fold{margin:4px 0 10px}.category-fold .newcat{margin-top:8px}.accent-bar{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 10px;align-items:center}.accent-key{font:inherit;min-width:32px;min-height:30px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}.accent-key:hover{border-color:var(--wine)}.accent-bar .meta{margin-right:3px}.import-panel .import-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.import-panel .file-link{cursor:pointer;color:var(--muted);font-weight:400}.import-panel .mode-row{margin:0}.fold .card{margin-top:5px}
 </style>
 </head>
 <body>
@@ -268,7 +270,7 @@ input.blank,.fb.blank,.grade.blank{background:var(--blank-bg);color:var(--blank)
     return '<div class="catbar"><label for="' + id + '">Kategoria</label><select id="' + id + '">' + o + '</select></div>';
   }
   function renderNewCat(){
-    return '<div class="row newcat"><input type="text" id="nc" maxlength="40" autocomplete="off" placeholder="Nowa kategoria, np. Przymiotniki"><button class="btn ghost" id="ncBtn">Utwórz kategorię</button></div>';
+    return '<details class="category-fold"><summary>Dodaj kategorię</summary><div class="row newcat"><input type="text" id="nc" maxlength="40" autocomplete="off" placeholder="Nowa kategoria, np. Przymiotniki"><button class="btn ghost" id="ncBtn">Utwórz kategorię</button></div></details>';
   }
   function bindNewCat(){
     var b = $("ncBtn"); if(!b) return;
@@ -726,11 +728,30 @@ input.blank,.fb.blank,.grade.blank{background:var(--blank-bg);color:var(--blank)
     var tail=h.slice(start);if(!managing){tail=tail.replace(/<div class="acts">([\s\S]*?)<\/div><\/li>/g,'<details><summary>Więcej</summary><div class="acts">$1</div></details></li>');tail=tail.replace(/<div class="row"><button class="btn ghost" id="resetKnown">[\s\S]*?<\/div>/,'');}
     return head+'<div class="'+(managing?'':'manage-off')+'">'+tail+'</div>';
   };
-  var importBeforeCompact=renderImport;
-  renderImport=function(){var h=importBeforeCompact();var i=h.indexOf('<hr>');if(i>=0)h=h.slice(0,i)+'<details class="fold"><summary>Kopie zapasowe i eksport</summary>'+h.slice(i+4)+'</details>';h=h.replace(/(<div class="row newcat">[\s\S]*?<\/div>)/,'<details class="fold"><summary>Nowa kategoria</summary>$1</details>');return h;};
+  renderImport=function(){
+    var mode=importVerb?'verb':'normal', backup=oldImport().split('<hr>')[1];
+    return '<div class="card import-panel"><h2 class="s">Import fiszek</h2><div class="row mode-row"><button class="btn small '+(!importVerb?'':'ghost')+'" id="impNormal">Zwykłe fiszki</button><button class="btn small '+(importVerb?'':'ghost')+'" id="impVerb">Odmiany czasowników</button></div>'+
+    '<section class="ai-inline"><div class="ai-head"><strong>Generuj fiszki z AI</strong><button class="btn small ghost" id="copyAiPrompt">Kopiuj prompt</button></div><p class="meta">Wklej prompt do AI, dopisz słowa i skopiuj wynik tutaj.</p><details><summary>Treść promptu</summary><textarea readonly aria-label="Treść promptu">'+esc(aiPrompts[mode])+'</textarea></details></section>'+
+    '<div>'+catPicker('a-cat',addCat,'assign')+renderNewCat()+'</div><div><label for="'+(importVerb?'vimp':'imp')+'">Wklej gotowe fiszki</label><textarea id="'+(importVerb?'vimp':'imp')+'" placeholder="'+(importVerb?'tener ; mieć ; Presente ; tengo ; tienes ; tiene ; tenemos ; tenéis ; tienen':'stół ; la mesa&#10;rozumieć ; entender')+'"></textarea><div class="hint">Jedna fiszka na linię. Duplikaty są pomijane.</div></div><div class="import-actions"><button class="btn" id="'+(importVerb?'vImport':'impBtn')+'">Importuj fiszki</button><label class="file-link">Wczytaj plik<input type="file" id="file" accept=".csv,.txt,.tsv,text/plain,text/csv" hidden></label></div></div><details class="fold"><summary>Kopie zapasowe i eksport</summary>'+backup+'</details>';
+  };
   function renderSync(){return '<div class="card"><h2 class="s">Konto</h2><p id="cloudStatus" class="meta">'+esc(cloudStatus)+'</p>'+(user?'<p>'+esc(user.email||'')+'</p><button class="btn" id="cloudSave">Zapisz teraz</button> <button class="btn ghost" id="logout">Wyloguj</button>':'<button class="btn" id="googleLogin">Kontynuuj z Google</button><hr><label for="loginEmail">Adres e-mail</label><input id="loginEmail" type="email" autocomplete="email"><button class="btn ghost" id="emailLogin">Wyślij link do logowania</button><p class="meta">Możesz również korzystać bez konta.</p>')+'<button class="btn ghost" data-go="import">Kopie zapasowe</button></div>';}
   function bindSync(){if($('googleLogin'))$('googleLogin').onclick=async function(){if(!db)return toast('Brak połączenia');var r=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirect}});if(r.error)toast(r.error.message);};if($('emailLogin'))$('emailLogin').onclick=async function(){if(!db)return toast('Brak połączenia');if(!$('loginEmail').checkValidity()||!$('loginEmail').value)return toast('Podaj adres e-mail');var r=await db.auth.signInWithOtp({email:$('loginEmail').value.trim(),options:{emailRedirectTo:redirect}});toast(r.error?r.error.message:'Sprawdź pocztę');};if($('cloudSave'))$('cloudSave').onclick=pushCloud;if($('logout'))$('logout').onclick=async function(){if(busy)return toast('Poczekaj na zapis');await pushCloud();if(dirty&&!confirm('Nie zapisano zmian w chmurze. Wylogować?'))return;var r=await db.auth.signOut({scope:'local'});if(r.error)toast(r.error.message);};}
   var bindCompact=bind;bind=function(){bindCompact();if($('manageList'))$('manageList').onclick=function(){managing=!managing;sel={};render();};if($('listCategory'))$('listCategory').onchange=function(){listCat=this.value;render();};if($('listStatus'))$('listStatus').onchange=function(){listFilter=this.value;render();};};
+  var bindFinal=bind;
+  bind=function(){
+    bindFinal();
+    if($('ncBtn'))bindNewCat();
+    if(tab==='import'&&importVerb&&$('file'))$('file').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){if($('vimp'))$('vimp').value=String(r.result);};r.readAsText(f);};
+    if(tab==='add'&&verbMode&&!$('ncBtn')&&$('a-cat')){$('a-cat').parentNode.insertAdjacentHTML('afterend',renderNewCat());bindNewCat();}
+    var fields=Array.from(document.querySelectorAll('#ans,#t-ans,#n-es,#e-es,#vv,input[id^="vf"],input[id^="tf"],input[id^="ef"]')).filter(function(e){return e.type==='text'&&!e.disabled;});
+    if(!fields.length)return;
+    var target=fields.includes(document.activeElement)?document.activeElement:fields[0];
+    fields.forEach(function(e){e.addEventListener('focus',function(){target=e;});});
+    var bar=document.createElement('div');bar.className='accent-bar';bar.setAttribute('role','group');bar.setAttribute('aria-label','Hiszpańskie znaki');
+    var label=document.createElement('span');label.className='meta';label.textContent='Znaki:';bar.appendChild(label);
+    Array.from('áéíóúüñ¿¡').forEach(function(ch){var b=document.createElement('button');b.type='button';b.className='accent-key';b.textContent=ch;b.setAttribute('aria-label','Wstaw '+ch);b.addEventListener('pointerdown',function(e){e.preventDefault();});b.onclick=function(e){if(!target||target.disabled)target=fields.find(function(f){return !f.disabled;});if(!target)return;var a=target.selectionStart,z=target.selectionEnd;target.setRangeText(e.shiftKey?ch.toUpperCase():ch,a,z,'end');target.focus();target.dispatchEvent(new Event('input',{bubbles:true}));};bar.appendChild(b);});
+    var table=fields[0].closest('table');if(table)table.insertAdjacentElement('beforebegin',bar);else fields[0].insertAdjacentElement('afterend',bar);
+  };
   $('account').onclick=function(){tab='sync';render();};
   load(); render(); initCloud();
 })();
