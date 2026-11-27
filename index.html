@@ -118,6 +118,7 @@ html{font-size:14px}body{font-size:14px}.card{padding:18px}.wrap{padding-top:16p
   <nav role="tablist">
     <button role="tab" data-tab="learn">Nauka</button>
     <button role="tab" data-tab="test">Test</button>
+    <button role="tab" data-tab="sentences">Zdania</button>
     <button role="tab" data-tab="list">Moje fiszki</button>
     <button role="tab" data-tab="add">Dodaj</button>
     <button role="tab" data-tab="import">Import</button>
@@ -218,6 +219,7 @@ html{font-size:14px}body{font-size:14px}.card{padding:18px}.wrap{padding-top:16p
     var v = document.getElementById("view");
     if(tab === "learn") v.innerHTML = renderLearn();
     else if(tab === "test") v.innerHTML = renderTest();
+    else if(tab === "sentences") v.innerHTML = sentenceView();
     else if(tab === "list") v.innerHTML = renderList();
     else if(tab === "add") v.innerHTML = renderAdd();
     else if(tab === "sync") v.innerHTML = renderSync();
@@ -369,7 +371,7 @@ html{font-size:14px}body{font-size:14px}.card{padding:18px}.wrap{padding-top:16p
     var r=await q;if(r.error)throw r.error;if(!r.data.length)throw new Error('Dane zmieniono na innym urządzeniu. Pobierz kopię JSON przed ponownym wczytaniem.');cloudVersion=r.data[0].updated_at;status(dirty?'Do zapisu':'Zapisano');
   }catch(e){dirty=true;status('Błąd zapisu');toast(e.message);}finally{busy=false;stash();}if(dirty&&cloudStatus!=='Błąd zapisu')pushCloud();}
   async function enter(u){if(user&&user.id===u.id)return;guest=snapshot();user=u;cloudReady=false;dirty=false;KEY='fiszki-es-user-'+u.id;KEY2=KEY+'-cats';status('Ładowanie');var cached=null;try{cached=JSON.parse(localStorage.getItem(cacheKey())||'null');}catch(e){}install(cached?cached.data:{cards:[],categories:guest.categories.slice()});try{var r=await db.from('flashcard_data').select('*').eq('user_id',u.id).maybeSingle();if(r.error)throw r.error;if(!user||user.id!==u.id)return;cloudVersion=r.data?r.data.updated_at:null;if(cached&&cached.dirty){install(cached.data);dirty=true;if(cached.version!==cloudVersion){cloudReady=false;status('Konflikt danych');toast('Zachowano lokalną kopię. Wyeksportuj JSON przed rozwiązaniem konfliktu.');return;}}else if(r.data){install(r.data);}else if(guest.cards.length&&confirm('Przenieść lokalne fiszki na nowe konto?')){install(guest);dirty=true;}else{dirty=true;}cloudReady=true;status('Połączono');stash();if(dirty)pushCloud();}catch(e){status('Błąd odczytu');toast(e.message);}}
-  function leave(){if(!user)return;stash();clearTimeout(timer);user=null;cloudReady=false;dirty=false;KEY='fiszki-es-v1';KEY2='fiszki-es-cats-v1';install(guest||{cards:[],categories:[]});status('Lokalnie');}
+  function leave(){if(!user)return;S.owner=null;S.items=[];S.results=[];S.draft='';stash();clearTimeout(timer);user=null;cloudReady=false;dirty=false;KEY='fiszki-es-v1';KEY2='fiszki-es-cats-v1';install(guest||{cards:[],categories:[]});status('Lokalnie');}
   function initCloud(){if(!window.supabase){status('Brak połączenia');return;}db=window.supabase.createClient('https://azhwnlpuqweecsfmceas.supabase.co','sb_publishable_H89ZsALBD3dayFOBvTuM8Q_Hgn1A6JM');db.auth.onAuthStateChange(function(event,session){setTimeout(function(){if(session)enter(session.user);else if(user)leave();},0);});window.addEventListener('online',pushCloud);window.addEventListener('pagehide',stash);}
   function shuffle(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function testPool(){ return (T.pool === "all" ? cards : pending()).filter(function(c){ return !T.off[c.cat || "__none"]; }); }
@@ -743,7 +745,7 @@ html{font-size:14px}body{font-size:14px}.card{padding:18px}.wrap{padding-top:16p
     if($('ncBtn'))bindNewCat();
     if(tab==='import'&&importVerb&&$('file'))$('file').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){if($('vimp'))$('vimp').value=String(r.result);};r.readAsText(f);};
     if(tab==='add'&&verbMode&&!$('ncBtn')&&$('a-cat')){$('a-cat').parentNode.insertAdjacentHTML('afterend',renderNewCat());bindNewCat();}
-    var fields=Array.from(document.querySelectorAll('#ans,#t-ans,#n-es,#e-es,#vv,input[id^="vf"],input[id^="tf"],input[id^="ef"]')).filter(function(e){return e.type==='text'&&!e.disabled;});
+    var fields=Array.from(document.querySelectorAll('#aiAnswer,#ans,#t-ans,#n-es,#e-es,#vv,input[id^="vf"],input[id^="tf"],input[id^="ef"]')).filter(function(e){return (e.type==='text'||e.tagName==='TEXTAREA')&&!e.disabled;});
     if(!fields.length)return;
     var target=fields.includes(document.activeElement)?document.activeElement:fields[0];
     fields.forEach(function(e){e.addEventListener('focus',function(){target=e;});});
@@ -752,6 +754,38 @@ html{font-size:14px}body{font-size:14px}.card{padding:18px}.wrap{padding-top:16p
     Array.from('áéíóúüñ¿¡').forEach(function(ch){var b=document.createElement('button');b.type='button';b.className='accent-key';b.textContent=ch;b.setAttribute('aria-label','Wstaw '+ch);b.addEventListener('pointerdown',function(e){e.preventDefault();});b.onclick=function(e){if(!target||target.disabled)target=fields.find(function(f){return !f.disabled;});if(!target)return;var a=target.selectionStart,z=target.selectionEnd;target.setRangeText(e.shiftKey?ch.toUpperCase():ch,a,z,'end');target.focus();target.dispatchEvent(new Event('input',{bubbles:true}));};bar.appendChild(b);});
     var table=fields[0].closest('table');if(table)table.insertAdjacentElement('beforebegin',bar);else fields[0].insertAdjacentElement('afterend',bar);
   };
+  var S={owner:null,level:'A2',source:'all',items:[],idx:0,results:[],draft:'',busy:false,error:'',phase:'setup'};
+  function sentenceView(){
+    if(!user)return '<div class="card"><h2>Zdania</h2><p class="meta">Zaloguj się, aby ćwiczyć tłumaczenia z AI.</p><button class="btn" data-go="sync">Zaloguj się</button></div>';
+    if(S.owner!==user.id){S={owner:user.id,level:'A2',source:'all',items:[],idx:0,results:[],draft:'',busy:false,error:'',phase:'setup'};}
+    var err=S.error?'<div class="fb bad" role="alert">'+esc(S.error)+'</div>':'', h='<div class="card">';
+    if(S.phase==='setup'){
+      var opts=[['all','Wszystkie moje fiszki'],['random','Dowolne słownictwo']].concat(cats.map(function(c){return ['cat:'+c,c];}));
+      return h+'<h2 class="s">Tłumaczenie zdań</h2><p class="meta">Polski → hiszpański · 10 zdań</p><label for="aiLevel">Poziom</label><select id="aiLevel">'+['A1','A2','B1','B2','C1'].map(function(l){return '<option'+(S.level===l?' selected':'')+'>'+l+'</option>';}).join('')+'</select><label for="aiSource">Materiał</label><select id="aiSource">'+opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(S.source===o[0]?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select>'+err+'<div class="row"><button class="btn" id="aiStart" '+(S.busy?'disabled':'')+'>'+(S.busy?'Generowanie zdań…':'Generuj zdania')+'</button></div><p class="meta">Wybrane słownictwo i odpowiedzi są przesyłane do Gemini. Ocena AI może zawierać błędy.</p></div>';
+    }
+    if(S.phase==='done')return h+'<h2>Wynik: '+S.results.filter(function(r){return r.status==='correct';}).length+' / '+S.items.length+'</h2>'+S.results.map(function(r,i){return '<div class="fb '+aiClass(r.status)+'"><b>'+esc(S.items[i].pl)+'</b><p>'+esc(r.given||'Brak odpowiedzi')+'</p><p>'+esc(r.corrected)+'</p><p>'+esc(r.explanation)+'</p></div>';}).join('')+'<div class="row"><button class="btn" id="aiReset">Nowy zestaw</button>'+(S.results.some(function(r){return r.status!=='correct';})?'<button class="btn ghost" id="aiRetry">Powtórz błędne</button>':'')+'</div></div>';
+    var item=S.items[S.idx],r=S.results[S.idx];
+    h+='<div class="meta">Zdanie '+(S.idx+1)+' / '+S.items.length+' · '+esc(S.level)+'</div><div class="def">'+esc(item.pl)+'</div><label for="aiAnswer">Twoje tłumaczenie</label><textarea id="aiAnswer" rows="3" '+(r||S.busy?'disabled':'')+'>'+esc(S.draft)+'</textarea>'+err;
+    if(r){h+='<div class="fb '+aiClass(r.status)+'"><b>'+({correct:'Poprawnie · 1 pkt',minor:'Drobny błąd · 0 pkt',incorrect:'Błędnie · 0 pkt',blank:'Brak odpowiedzi · 0 pkt'}[r.status])+'</b><p>'+esc(r.corrected)+'</p><p>'+esc(r.explanation)+'</p>'+(Array.isArray(r.alternatives)&&r.alternatives.length?'<p>Inne tłumaczenia: '+r.alternatives.map(esc).join(' / ')+'</p>':'')+'</div><button class="btn" id="aiNext">'+(S.idx+1===S.items.length?'Zakończ':'Następne')+'</button>';}
+    else h+='<div class="row"><button class="btn" id="aiCheck" '+(S.busy?'disabled':'')+'>'+(S.busy?'Sprawdzanie…':'Sprawdź')+'</button><button class="btn ghost" id="aiSkip" '+(S.busy?'disabled':'')+'>Pomiń</button></div>';
+    return h+'<div class="row"><button class="btn small ghost" id="aiReset" '+(S.busy?'disabled':'')+'>Zakończ ćwiczenie</button></div></div>';
+  }
+  function aiClass(s){return {correct:'ok',minor:'warn',incorrect:'bad',blank:'blank'}[s]||'bad';}
+  async function aiCall(body){var session=await db.auth.getSession();if(!session.data.session)throw Error('Zaloguj się ponownie.');var res=await db.functions.invoke('sentence-ai',{body:body,headers:{Authorization:'Bearer '+session.data.session.access_token}});if(res.error){var msg;try{msg=(await res.error.context.json()).error;}catch(e){}throw Error(msg||'Nie udało się połączyć z AI. Spróbuj ponownie.');}if(!res.data||res.data.error)throw Error(res.data?.error||'Brak odpowiedzi AI.');return res.data;}
+  function aiPaint(){if(tab==='sentences')render();}
+  function aiReset(){S.items=[];S.results=[];S.idx=0;S.draft='';S.error='';S.phase='setup';aiPaint();}
+  function bindSentences(){
+    if($('aiLevel'))$('aiLevel').onchange=function(){S.level=this.value;};
+    if($('aiSource'))$('aiSource').onchange=function(){S.source=this.value;};
+    if($('aiAnswer'))$('aiAnswer').oninput=function(){S.draft=this.value;};
+    if($('aiStart'))$('aiStart').onclick=async function(){var state=S;if(state.busy)return;state.error='';var pool=state.source==='random'?[]:cards.filter(function(c){return state.source==='all'||'cat:'+c.cat===state.source;});if(state.source!=='random'&&!pool.length){state.error='Brak fiszek w tym materiale. Wybierz dowolne słownictwo.';return aiPaint();}state.busy=true;aiPaint();try{var d=await aiCall({action:'generate',level:state.level,count:10,words:shuffle(pool).slice(0,40).map(function(c){return isVerb(c)?c.verb+' — '+c.pl+' — '+c.tense:c.es+' — '+c.pl;})});if(S!==state||!user||user.id!==state.owner)return;if(!Array.isArray(d.sentences)||!d.sentences.length)throw Error('Brak zdań.');state.items=d.sentences;state.idx=0;state.results=[];state.draft='';state.phase='run';}catch(e){state.error=e.message;}finally{state.busy=false;aiPaint();}};
+    if($('aiCheck'))$('aiCheck').onclick=async function(){var state=S;if(state.busy||!state.draft.trim()){if(!state.busy){state.error='Wpisz tłumaczenie lub pomiń zdanie.';aiPaint();}return;}state.busy=true;state.error='';aiPaint();try{var item=state.items[state.idx],d=await aiCall({action:'evaluate',level:state.level,sentence:item.pl,reference:item.es,answer:state.draft});if(S!==state||!user||user.id!==state.owner)return;state.results[state.idx]=Object.assign({},d,{given:state.draft});}catch(e){state.error=e.message;}finally{state.busy=false;aiPaint();}};
+    if($('aiSkip'))$('aiSkip').onclick=function(){S.results[S.idx]={status:'blank',given:S.draft,corrected:S.items[S.idx].es,explanation:'Zdanie pominięte.'};S.error='';aiPaint();};
+    if($('aiNext'))$('aiNext').onclick=function(){S.idx++;S.draft='';S.error='';if(S.idx>=S.items.length)S.phase='done';aiPaint();};
+    if($('aiReset'))$('aiReset').onclick=function(){if(S.phase!=='run'||confirm('Zakończyć bieżące ćwiczenie?'))aiReset();};
+    if($('aiRetry'))$('aiRetry').onclick=function(){S.items=S.items.filter(function(_,i){return S.results[i].status!=='correct';});S.results=[];S.idx=0;S.draft='';S.error='';S.phase='run';aiPaint();};
+  }
+  var beforeSentenceBind=bind;bind=function(){beforeSentenceBind();if(tab==='sentences')bindSentences();};
   $('account').onclick=function(){tab='sync';render();};
   load(); render(); initCloud();
 })();
