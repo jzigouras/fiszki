@@ -105,6 +105,7 @@ fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;p
     <button role="tab" data-tab="list">Moje fiszki</button>
     <button role="tab" data-tab="add">Dodaj</button>
     <button role="tab" data-tab="import">Import i kopia</button>
+    <button role="tab" data-tab="sync">Synchronizacja</button>
   </nav>
   <main id="view"></main>
 </div>
@@ -121,6 +122,7 @@ fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;p
   var editId = null;
   var T = {phase:"setup", n:20, pool:"all", off:{}, ids:[], idx:0, results:[]};
   var KEY2 = "fiszki-es-cats-v1", cats = [], ready = false, learnCat = "all", listCat = "all", addCat = "", sel = {}, armed = null;
+  var SYNC_KEY = "fiszki-es-sync-v1", TS_KEY = "fiszki-es-ts", sync = {token:"", gist:"", auto:true}, localTs = 0, noTouch = false, pushTimer = null, syncMsg = "";
 
   var SAMPLE = [
     ["osoba, która uczy w szkole", "el profesor / la profesora"],
@@ -132,13 +134,13 @@ fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;p
 
   function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 
-  function load(){ load0(); loadCats(); }
+  function load(){ load0(); loadCats(); loadSync(); }
   function loadCats(){
     var had = false;
     try{ var rc = localStorage.getItem(KEY2); if(rc){ var dc = JSON.parse(rc); if(Array.isArray(dc)){ cats = dc; had = true; } } }catch(e){}
     if(!had) cats = ["Słówka", "Czasowniki", "Odmiana czasowników"];
     cards.forEach(function(c){ if(c.cat === undefined) c.cat = "Słówka"; if(c.cat && cats.indexOf(c.cat) === -1) cats.push(c.cat); });
-    ready = true; save();
+    noTouch = true; ready = true; save(); noTouch = false;
   }
   function load0(){
     try{
@@ -148,7 +150,8 @@ fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;p
     cards = SAMPLE.map(function(s){ return {id:uid(), pl:s[0], es:s[1], known:false, cat:"Słówka"}; });
     save();
   }
-  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(cards)); if(ready) localStorage.setItem(KEY2, JSON.stringify(cats)); }catch(e){} }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(cards)); if(ready) localStorage.setItem(KEY2, JSON.stringify(cats)); }catch(e){}
+    if(ready && !noTouch) touch(); }
 
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function toast(msg){
@@ -189,6 +192,7 @@ fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;p
     else if(tab === "test") v.innerHTML = renderTest();
     else if(tab === "list") v.innerHTML = renderList();
     else if(tab === "add") v.innerHTML = renderAdd();
+    else if(tab === "sync") v.innerHTML = renderSync();
     else v.innerHTML = renderImport();
     bind();
   }
@@ -320,6 +324,116 @@ fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;p
       cards.forEach(function(c){ if(c.cat === old) c.cat = ""; });
       if(learnCat === old) learnCat = "all"; delete T.off[old];
       listCat = "all"; save(); render(); toast("Usunięto kategorię. Jej fiszki trafiły do: Bez kategorii");
+    };
+  }
+  function loadSync(){
+    try{ var s = JSON.parse(localStorage.getItem(SYNC_KEY) || "null"); if(s && s.token && s.gist) sync = {token:s.token, gist:s.gist, auto:s.auto !== false}; }catch(e){}
+    try{ localTs = parseInt(localStorage.getItem(TS_KEY) || "0", 10) || 0; }catch(e){}
+  }
+  function saveSync(){
+    try{ if(sync.token && sync.gist) localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); else localStorage.removeItem(SYNC_KEY); }catch(e){}
+  }
+  function persistTs(){ try{ localStorage.setItem(TS_KEY, String(localTs)); }catch(e){} }
+  function touch(){ localTs = Date.now(); persistTs(); if(sync.token && sync.gist && sync.auto) schedulePush(); }
+  function nowTime(){ return new Date().toLocaleTimeString("pl-PL", {hour:"2-digit", minute:"2-digit"}); }
+  function setStatus(m){ syncMsg = m; var e = $("syncStatus"); if(e) e.textContent = m; }
+  function payload(){ return JSON.stringify({v:1, updatedAt:localTs, cards:cards, cats:cats}); }
+  function ghReq(method, url, body){
+    return fetch(url, {method:method, body:body, headers:{"Authorization":"Bearer " + sync.token, "Accept":"application/vnd.github+json", "Content-Type":"application/json"}})
+      .catch(function(){ throw new Error("brak połączenia z GitHubem (sprawdź internet; w wersji z linku claude.ai synchronizacja jest zablokowana)"); })
+      .then(function(r){
+        if(!r.ok) throw new Error("GitHub " + r.status + (r.status === 401 ? " (zły lub wygasły token)" : r.status === 403 ? " (token bez uprawnienia gist?)" : r.status === 404 ? " (nie znaleziono Gista lub brak dostępu)" : ""));
+        return r.json();
+      });
+  }
+  function createGist(){
+    return ghReq("POST", "https://api.github.com/gists", JSON.stringify({description:"Fiszki hiszpańskie", public:false, files:{"fiszki.json":{content:payload()}}}))
+      .then(function(g){ sync.gist = g.id; saveSync(); });
+  }
+  function pushNow(){
+    if(!sync.token || !sync.gist) return Promise.resolve();
+    return ghReq("PATCH", "https://api.github.com/gists/" + sync.gist, JSON.stringify({files:{"fiszki.json":{content:payload()}}}));
+  }
+  function fetchGist(){
+    return ghReq("GET", "https://api.github.com/gists/" + sync.gist).then(function(g){
+      var f = g.files && g.files["fiszki.json"];
+      if(!f) throw new Error("w Giście nie ma pliku fiszki.json");
+      return f.truncated ? fetch(f.raw_url).then(function(r){ return r.text(); }) : f.content;
+    }).then(function(t){
+      var d = JSON.parse(t);
+      if(!d || !Array.isArray(d.cards)) throw new Error("nieprawidłowe dane w Giście");
+      return d;
+    });
+  }
+  function applyRemote(d){
+    cards = d.cards; if(Array.isArray(d.cats)) cats = d.cats;
+    cards.forEach(function(c){ if(c.cat && cats.indexOf(c.cat) === -1) cats.push(c.cat); });
+    localTs = d.updatedAt || Date.now(); persistTs();
+    learnCat = "all"; listCat = "all"; T.off = {}; sel = {}; cur = null; result = null;
+    noTouch = true; save(); noTouch = false;
+  }
+  function schedulePush(){
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(function(){
+      setStatus("Wysyłanie…");
+      pushNow().then(function(){ setStatus("Zapisano w GitHubie o " + nowTime()); })
+        .catch(function(e){ setStatus("Błąd: " + e.message); toast("Nie zapisano w GitHubie: " + e.message); });
+    }, 1500);
+  }
+  function initSync(){
+    if(!sync.token || !sync.gist) return;
+    fetchGist().then(function(d){
+      var rt = d.updatedAt || 0;
+      if(rt > localTs){ applyRemote(d); render(); toast("Pobrano nowsze fiszki z GitHuba"); setStatus("Pobrano z GitHuba o " + nowTime()); }
+      else if(localTs > rt && sync.auto){ return pushNow().then(function(){ setStatus("Zapisano w GitHubie o " + nowTime()); }); }
+      else setStatus("Zsynchronizowano o " + nowTime());
+    }).catch(function(e){ setStatus("Błąd: " + e.message); toast("Synchronizacja nie powiodła się: " + e.message); });
+  }
+  function renderSync(){
+    var h = '<div class="card"><h2 class="s">Synchronizacja z GitHubem</h2>';
+    if(!sync.token || !sync.gist){
+      h += '<p class="meta" style="margin-top:0">Fiszki zapisują się w prywatnym Giście na twoim koncie GitHub i ładują na każdym urządzeniu, na którym się połączysz. Token tworzysz w GitHub: Settings, Developer settings, Personal access tokens, Tokens (classic), z uprawnieniem <b>gist</b>.</p>' +
+        '<label for="s-tok">Token GitHub</label><input type="password" id="s-tok" autocomplete="off" placeholder="ghp_...">' +
+        '<label for="s-gist">ID Gista (tylko na kolejnym urządzeniu)</label><input type="text" id="s-gist" autocomplete="off" placeholder="przy pierwszym połączeniu zostaw puste">' +
+        '<p class="hint">Przy pustym ID aplikacja utworzy nowy prywatny Gist z twoimi fiszkami. Z wpisanym ID pobierze fiszki z istniejącego Gista i zastąpi nimi te na tym urządzeniu.</p>' +
+        '<div class="row"><button class="btn" id="s-conn">Połącz</button></div>';
+    } else {
+      h += '<p class="meta" style="margin-top:0">Połączono z GitHubem. <span id="syncStatus">' + esc(syncMsg) + '</span></p>' +
+        '<label for="s-gid">ID Gista (wpisz je na innym urządzeniu)</label><input type="text" id="s-gid" readonly value="' + esc(sync.gist) + '">' +
+        '<div class="row"><button class="btn small ghost" id="s-copy">Skopiuj ID</button></div>' +
+        '<label class="tc" style="margin-top:14px"><input type="checkbox" id="s-auto"' + (sync.auto ? " checked" : "") + '><span>Zapisuj automatycznie po każdej zmianie</span></label>' +
+        '<div class="row"><button class="btn" id="s-push">Wyślij teraz</button><button class="btn ghost" id="s-pull">Pobierz teraz</button><button class="btn danger" id="s-off">Rozłącz</button></div>' +
+        '<p class="hint">„Pobierz teraz” zastępuje fiszki na tym urządzeniu tymi z GitHuba. „Rozłącz” usuwa token z tego urządzenia, ale fiszki zostają.</p>';
+    }
+    return h + '</div>';
+  }
+  function bindSync(){
+    if($("s-conn")) $("s-conn").onclick = function(){
+      var tok = $("s-tok").value.trim(), gid = $("s-gist").value.trim().replace(/^.*\//, "");
+      if(!tok){ toast("Wklej token z GitHuba"); return; }
+      sync.token = tok; sync.gist = gid;
+      var b = $("s-conn"); b.disabled = true; b.textContent = "Łączenie…";
+      var p;
+      if(gid) p = fetchGist().then(function(d){ applyRemote(d); toast("Pobrano fiszki z GitHuba"); });
+      else { localTs = Date.now(); persistTs(); p = createGist().then(function(){ toast("Połączono. Utworzono prywatny Gist"); }); }
+      p.then(function(){ saveSync(); setStatus("Połączono o " + nowTime()); render(); })
+       .catch(function(e){ sync.token = ""; sync.gist = ""; toast("Nie udało się połączyć: " + e.message); b.disabled = false; b.textContent = "Połącz"; });
+    };
+    if($("s-copy")) $("s-copy").onclick = function(){ copyText(sync.gist, "Skopiowano ID Gista"); };
+    if($("s-auto")) $("s-auto").onchange = function(){ sync.auto = this.checked; saveSync(); };
+    if($("s-push")) $("s-push").onclick = function(){
+      localTs = Date.now(); persistTs(); setStatus("Wysyłanie…");
+      pushNow().then(function(){ setStatus("Wysłano o " + nowTime()); toast("Wysłano do GitHuba"); })
+        .catch(function(e){ setStatus("Błąd: " + e.message); toast("Nie wysłano: " + e.message); });
+    };
+    if($("s-pull")) $("s-pull").onclick = function(){
+      if(!twice($("s-pull"), "pull")) return;
+      fetchGist().then(function(d){ applyRemote(d); setStatus("Pobrano o " + nowTime()); render(); toast("Pobrano fiszki z GitHuba"); })
+        .catch(function(e){ toast("Nie pobrano: " + e.message); });
+    };
+    if($("s-off")) $("s-off").onclick = function(){
+      if(!twice($("s-off"), "off")) return;
+      sync = {token:"", gist:"", auto:true}; saveSync(); syncMsg = ""; render(); toast("Rozłączono");
     };
   }
   function shuffle(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -570,6 +684,7 @@ fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;p
       $("n-es").onkeydown = function(e){ if(e.key === "Enter"){ e.preventDefault(); add(); } };
       $("n-pl").focus();
     }
+    if(tab === "sync") bindSync();
     if(tab === "import"){
       $("impBtn").onclick = function(){
         var list = parseLines($("imp").value);
@@ -601,7 +716,7 @@ fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;p
   document.querySelectorAll("nav button").forEach(function(b){
     b.onclick = function(){ tab = b.dataset.tab; editId = null; if(tab === "learn") result = result === "bad" ? null : result; render(); };
   });
-  load(); render();
+  load(); render(); initSync();
 })();
 </script>
 </body>
