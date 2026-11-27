@@ -10,8 +10,8 @@
 :root{
   --bg:#f4f1ed; --surface:#faf8f5; --ink:#1a1a1a; --muted:#6b645f; --line:#ddd6d0;
   --primary:#1a1a1a; --primary-ink:#faf8f5; --accent:#e8b7c2; --wine:#670626;
-  --ok:#670626; --ok-bg:#f1dde2;
-  --bad:#1a1a1a; --bad-bg:#e9e5e0;
+  --ok:#49654f; --ok-bg:#e5ebe2; --warn:#80652f; --warn-bg:#f2ead5; --blank:#706b65; --blank-bg:#ebe7e1;
+  --bad:#96534f; --bad-bg:#f1e2df;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
   color-scheme:light;
 }
@@ -19,15 +19,15 @@
   :root:not([data-theme="light"]){
     --bg:#161413; --surface:#1f1c1b; --ink:#f3ecee; --muted:#b3a7ab; --line:#37302f;
     --primary:#f3ecee; --primary-ink:#161413; --accent:#e8b7c2; --wine:#e8b7c2;
-    --ok:#e8b7c2; --ok-bg:#3a1523;
-    --bad:#f3ecee; --bad-bg:#2a2625; color-scheme:dark;
+    --ok:#b0c6a9; --ok-bg:#29382d; --warn:#d5bf89; --warn-bg:#3b3324; --blank:#b3aaa4; --blank-bg:#302c29;
+    --bad:#d5a19b; --bad-bg:#412c2b; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#161413; --surface:#1f1c1b; --ink:#f3ecee; --muted:#b3a7ab; --line:#37302f;
   --primary:#f3ecee; --primary-ink:#161413; --accent:#e8b7c2; --wine:#e8b7c2;
-  --ok:#e8b7c2; --ok-bg:#3a1523;
-  --bad:#f3ecee; --bad-bg:#2a2625; color-scheme:dark;
+  --ok:#b0c6a9; --ok-bg:#29382d; --warn:#d5bf89; --warn-bg:#3b3324; --blank:#b3aaa4; --blank-bg:#302c29;
+  --bad:#d5a19b; --bad-bg:#412c2b; color-scheme:dark;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
@@ -98,6 +98,15 @@ fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;p
 .item[draggable=true]{cursor:grab}.item.drag{opacity:.4}
 .btn:hover{opacity:.85}
 @media (max-width:480px){.item{flex-direction:column;align-items:flex-start}.item .acts{justify-content:flex-start}}
+
+.verb-table{width:100%;border-collapse:collapse;margin:12px 0}.verb-table td{padding:5px 4px;border-bottom:1px solid var(--line)}.verb-table td:first-child{width:38%;font-size:.95rem}.verb-table input{font-size:1rem;padding:8px;min-width:0}.verb-table input.ok{background:var(--ok-bg)}.verb-table input.bad{border-style:dashed}.verb-note{font-size:.85rem;color:var(--wine)}
+
+input.ok,input.bad,input.warn,input.blank{opacity:1;-webkit-text-fill-color:currentColor}
+input.ok,.fb.ok,.grade.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+input.bad,.fb.bad,.grade.bad{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+input.warn,.fb.warn,.grade.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+input.blank,.fb.blank,.grade.blank{background:var(--blank-bg);color:var(--blank);border-color:var(--blank)}
+.verb-table input.bad{border-style:solid}.grade{padding:7px 9px;border-radius:7px}.grade .verb-note{color:inherit}.verb-note.ok{color:var(--ok)}.verb-note.bad{color:var(--bad)}.verb-note.warn{color:var(--warn)}.verb-note.blank{color:var(--blank)}
 </style>
 </head>
 <body>
@@ -174,6 +183,18 @@ fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;p
     for(var j=0;j<vs.length;j++){ if(noAcc(vs[j]) === b) return "accent"; }
     return "wrong";
   }
+
+  function testGrade(given, expected){
+    if(!given.trim()) return 'blank';
+    var a=base(given).normalize('NFC');
+    var vs=variants(expected).map(function(v){return base(v).normalize('NFC');});
+    if(vs.indexOf(a)>=0) return 'exact';
+    function accents(v){return v.normalize('NFD').replace(/\u0301/g,'').normalize('NFC');}
+    if(vs.some(function(v){return accents(v)===accents(a);})) return 'accent';
+    return 'wrong';
+  }
+  function gradeClass(r){return {exact:'ok',accent:'warn',wrong:'bad',blank:'blank'}[r]||'bad';}
+  function testComment(r){return {exact:'Poprawnie',accent:'Drobny błąd: sprawdź akcenty',wrong:'Błędna odpowiedź',blank:'Brak odpowiedzi'}[r]||'Błędna odpowiedź';}
 
   // --- practice ---
   function pending(cat){ return cards.filter(function(c){ return !c.known && inCat(c, cat || "all"); }); }
@@ -476,21 +497,24 @@ fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;p
         '<div class="row"><button class="btn" id="tNext">' + (last ? "Zakończ test" : "Dalej") + '</button><button class="btn ghost" id="tAbort">Przerwij test</button></div></div>';
     }
     var res = T.results, total2 = res.length;
-    var ok = res.filter(function(r){ return r.r !== "wrong"; }).length;
+    var ok = res.filter(function(r){ return r.r === "exact"; }).length;
     var pct = total2 ? Math.round(ok / total2 * 100) : 0;
     var msg = pct >= 90 ? "Świetnie!" : pct >= 70 ? "Dobry wynik." : pct >= 50 ? "Całkiem nieźle, jeszcze kilka powtórek." : "Warto jeszcze poćwiczyć w trybie nauki.";
     var h2 = '<div class="card" style="text-align:center"><div class="meta">Twój wynik</div><div class="score">' + ok + ' / ' + total2 + '</div><p class="def" style="margin:8px 0 0">' + pct + '%. ' + msg + '</p></div>';
-    var issues = res.filter(function(r){ return r.r !== "exact"; });
-    if(issues.length){
-      h2 += '<h2 class="s" style="margin:20px 0 6px">Do poprawy</h2><div class="card" style="padding:6px 18px"><ul class="list">';
-      issues.forEach(function(r){
-        h2 += '<li class="item"><div class="t"><div class="pl">' + esc(r.pl) + '</div><div class="es">' + esc(r.es) + (r.r === "accent" ? '<span class="badge">zaliczone, popraw akcenty</span>' : '') + '</div><div class="meta">Twoja odpowiedź: ' + (r.given ? esc(r.given) : "brak") + '</div></div></li>';
-      });
-      h2 += '</ul></div>';
-    } else {
-      h2 += '<p class="meta" style="text-align:center">Bez żadnego błędu.</p>';
-    }
-    var wrongN = res.filter(function(r){ return r.r === "wrong"; }).length;
+    h2 += '<p class="hint">1 pkt za całkowicie poprawną fiszkę; 0 pkt za każdy błąd lub brak odpowiedzi. Odmiana to jedno zadanie (6 form).</p>';
+    h2 += '<h2 class="s" style="margin:20px 0 6px">Szczegółowe odpowiedzi</h2>';
+    res.forEach(function(r,i){
+      h2 += '<div class="card" style="margin-bottom:10px"><div class="row" style="margin:0;justify-content:space-between"><b>'+ (i+1)+'. '+esc(r.pl)+'</b><b>'+ (r.r==='exact'?'1 / 1 pkt':'0 / 1 pkt')+'</b></div>';
+      if(r.forms){
+        h2 += '<p class="meta">Poprawne formy: '+r.forms.filter(function(f){return f.r==='exact';}).length+' / 6</p><table class="verb-table" style="width:100%;table-layout:fixed;font-size:.9rem;overflow-wrap:anywhere"><thead><tr><th>Osoba</th><th>Twoja odpowiedź</th><th>Poprawnie</th></tr></thead><tbody>';
+        r.forms.forEach(function(f,j){h2 += '<tr><td>'+esc(persons[j])+'</td><td><div class="grade '+gradeClass(f.r)+'">'+esc(f.given||'—')+'<div class="verb-note">'+esc(testComment(f.r))+'</div></div></td><td>'+esc(f.es)+'</td></tr>';});
+        h2 += '</tbody></table>';
+      }else{
+        h2 += '<div class="fb '+gradeClass(r.r)+'">'+esc(testComment(r.r))+'</div><div>Twoja odpowiedź: '+esc(r.given||'—')+'</div><div>Poprawnie: <b>'+esc(r.es)+'</b></div>';
+      }
+      h2 += '</div>';
+    });
+    var wrongN = res.filter(function(r){ return r.r !== "exact"; }).length;
     h2 += '<div class="row"><button class="btn" id="tNew">Nowy test</button>' + (wrongN ? '<button class="btn ghost" id="tRetry">Powtórz błędne (' + wrongN + ')</button>' : '') + '</div>';
     return h2;
   }
@@ -566,6 +590,7 @@ fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;p
       else if(line.indexOf("|") > -1){ var k = line.lastIndexOf("|"); parts = [line.slice(0,k), line.slice(k+1)]; }
       else if(line.indexOf(",") > -1){ var m = line.lastIndexOf(","); parts = [line.slice(0,m), line.slice(m+1)]; }
       if(!parts) return;
+      if(line.split(";").length===9 || line.split("\t").length===9) return;
       var pl = parts[0].trim().replace(/^"|"$/g,""), es = parts[1].trim().replace(/^"|"$/g,"");
       if(pl && es) out.push({pl:pl, es:es});
     });
@@ -596,9 +621,9 @@ fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;p
   function doCheck(){
     var c = getCard(cur), inp = $("ans"); if(!c || !inp) return;
     var val = inp.value.trim(); if(!val){ inp.focus(); return; }
-    var r = check(val, c.es);
+    var r = testGrade(val, c.es);
     if(r === "wrong"){ result = "bad"; render(); var i2 = $("ans"); i2.value = val; i2.classList.add("bad"); i2.focus(); i2.select(); }
-    else { result = "ok"; render(); var i3 = $("ans"); i3.value = val; i3.classList.add("ok"); if(r === "accent") toast("Prawie idealnie. Zwróć uwagę na akcenty: " + c.es); var n = $("next"); if(n) n.focus(); }
+    else { result = "ok"; render(); var i3 = $("ans"); i3.value = val; i3.classList.add(gradeClass(r)); if(r === "accent"){var fb=document.querySelector(".fb.ok");if(fb){fb.className="fb warn";fb.textContent="Drobny błąd: sprawdź akcenty. "+c.es;}} if(r === "accent") toast("Prawie idealnie. Zwróć uwagę na akcenty: " + c.es); var n = $("next"); if(n) n.focus(); }
   }
   function bind(){
     document.querySelectorAll("[data-go]").forEach(function(b){ b.onclick = function(){ tab = b.dataset.go; render(); }; });
@@ -637,7 +662,7 @@ fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;p
         var ti = $("t-ans"); ti.focus();
         var nextQ = function(){
           var c = getCard(T.ids[T.idx]), val = ti.value.trim();
-          var r = val ? check(val, c.es) : "wrong";
+          var r = testGrade(val, c.es);
           T.results.push({id:c.id, pl:c.pl, es:c.es, given:val, r:r});
           T.idx++;
           if(T.idx >= T.ids.length) T.phase = "done";
@@ -649,7 +674,7 @@ fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;p
       } else {
         $("tNew").onclick = function(){ T.phase = "setup"; render(); };
         if($("tRetry")) $("tRetry").onclick = function(){
-          var ids = T.results.filter(function(r){ return r.r === "wrong" && getCard(r.id); }).map(function(r){ return r.id; });
+          var ids = T.results.filter(function(r){ return r.r !== "exact" && getCard(r.id); }).map(function(r){ return r.id; });
           if(!ids.length){ T.phase = "setup"; render(); return; }
           startTest(shuffle(ids)); render();
         };
@@ -720,6 +745,67 @@ fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;p
   document.querySelectorAll("nav button").forEach(function(b){
     b.onclick = function(){ tab = b.dataset.tab; editId = null; if(tab === "learn") result = result === "bad" ? null : result; render(); };
   });
+
+  // Conjugation cards: one verb and tense per card; legacy cards remain unchanged.
+  var persons = ['yo','tú','él / ella / usted','nosotros/as','vosotros/as','ellos / ellas / ustedes'];
+  var verbDraft = [], verbMode = false, importVerb = false;
+  function isVerb(c){return c && c.type === 'verb' && Array.isArray(c.forms) && c.forms.length === 6;}
+  function verbCard(v,pl,t,forms,cat){return {type:'verb',verb:v,tense:t,forms:forms,pl:v+' — '+pl+' · '+t,es:forms.join(' ; '),meaning:pl,cat:cat};}
+  function verbFields(values, prefix, disabled){return '<table class="verb-table">'+persons.map(function(p,i){return '<tr><td><label style="margin:0" for="'+prefix+i+'">'+p+'</label></td><td><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" id="'+prefix+i+'" value="'+esc(values[i]||'')+'" '+(disabled?'disabled':'')+'></td></tr>';}).join('')+'</table>';}
+  function readForms(prefix){return persons.map(function(_,i){return $(prefix+i).value.trim();});}
+  function verbAnswers(c){return '<table class="verb-table">'+persons.map(function(p,i){return '<tr><td>'+p+'</td><td>'+esc(c.forms[i])+'</td></tr>';}).join('')+'</table>';}
+  function verbHeading(c){return '<p class="def" style="margin-bottom:4px">'+esc(c.verb)+'</p><div class="meta">'+esc(c.meaning)+' · '+esc(c.tense)+'</div>';}
+  var oldAddMany=addMany;
+  addMany=function(list){var n=0;list.forEach(function(x){if(isVerb(x)){if(cards.some(function(c){return isVerb(c)&&base(c.verb)===base(x.verb)&&base(c.tense)===base(x.tense);}))return;var cc=x.cat||'';if(cc&&cats.indexOf(cc)<0)cats.push(cc);cards.push(Object.assign({},x,{id:uid(),known:!!x.known,cat:cc}));n++;}else n+=oldAddMany([x]);});save();return n;};
+  var oldPick=pickNext;pickNext=function(){verbDraft=[];oldPick();};
+  var oldLearn=renderLearn;
+  renderLearn=function(){var h=oldLearn(),c=getCard(cur);if(!isVerb(c)||!pending(learnCat).length)return h;var pos=h.indexOf('<div class="card">');if(pos<0)return h;return h.slice(0,pos)+'<div class="card">'+verbHeading(c)+verbFields(verbDraft,'vf',result==='ok'||result==='shown')+'<div id="verbFeedback"></div>'+(result==='shown'?verbAnswers(c):'')+'<div class="row">'+(result==='ok'||result==='shown'?'<button class="btn" id="next">Następna</button>':'<button class="btn" id="vCheck">Sprawdź</button><button class="btn ghost" id="show">Pokaż odpowiedź</button>')+'<button class="btn known" id="known">Już to znam</button></div></div>';};
+  var oldTest=renderTest;
+  renderTest=function(){var c=getCard(T.ids[T.idx]);if(T.phase==='run'&&isVerb(c)){return '<div class="stats">Pytanie '+(T.idx+1)+' z '+T.ids.length+'</div><div class="card">'+verbHeading(c)+verbFields([],'tf',false)+'<div class="row"><button class="btn" id="vtNext">'+(T.idx===T.ids.length-1?'Zakończ test':'Dalej')+'</button><button class="btn ghost" id="vtAbort">Przerwij test</button></div></div>';}return oldTest();};
+  function verbEditor(c){return '<label>Bezokolicznik</label><input type="text" id="vv" value="'+esc(c?c.verb:'')+'"><label>Znaczenie</label><input type="text" id="vm" value="'+esc(c?c.meaning:'')+'"><label>Czas</label><input type="text" id="vten" placeholder="Presente de indicativo" value="'+esc(c?c.tense:'')+'">'+verbFields(c?c.forms:[],'ef',false);}
+  function readVerb(cat){var v=$('vv').value.trim(),m=$('vm').value.trim(),t=$('vten').value.trim(),f=readForms('ef');return v&&m&&t&&f.every(Boolean)?verbCard(v,m,t,f,cat):null;}
+  var oldAdd=renderAdd;renderAdd=function(){var toggle='<div class="row" style="margin-bottom:14px"><button class="btn small '+(!verbMode?'':'ghost')+'" id="normalMode">Zwykła fiszka</button><button class="btn small '+(verbMode?'':'ghost')+'" id="verbMode">Odmiana czasownika</button></div>';return toggle+(verbMode?'<div class="card">'+catPicker('a-cat',addCat,'assign')+verbEditor(null)+'<button class="btn" id="vAdd">Dodaj fiszkę</button></div>':oldAdd());};
+  var oldImport=renderImport;renderImport=function(){return '<div class="row" style="margin-bottom:14px"><button class="btn small '+(!importVerb?'':'ghost')+'" id="impNormal">Zwykłe fiszki</button><button class="btn small '+(importVerb?'':'ghost')+'" id="impVerb">Odmiany czasowników</button></div>'+ (importVerb?'<div class="card"><h2 class="s">Importuj odmiany</h2><p class="meta">Jedna linia = jeden czasownik w jednym czasie. Kolejność: bezokolicznik ; znaczenie ; czas ; yo ; tú ; él ; nosotros ; vosotros ; ellos. Możesz użyć tabulatorów.</p>'+catPicker('a-cat',addCat,'assign')+'<textarea id="vimp" placeholder="tener ; mieć ; Presente ; tengo ; tienes ; tiene ; tenemos ; tenéis ; tienen"></textarea><div class="row"><button class="btn" id="vImport">Importuj</button></div></div><hr>'+oldImport().split('<hr>')[1]:oldImport());};
+  var oldList=renderList;renderList=function(){var h=oldList();cards.filter(isVerb).forEach(function(c){if(editId===c.id){var start=h.indexOf('<li class="item" style="display:block">');if(start>=0){var end=h.indexOf('</li>',start)+5;h=h.slice(0,start)+'<li class="item" style="display:block">'+verbEditor(c)+'<div class="row"><button class="btn small" id="vSave">Zapisz</button><button class="btn small ghost" data-cancel="1">Anuluj</button></div></li>'+h.slice(end);}}else{var marker='<div class="es">'+esc(c.es);h=h.replace(marker,'<div class="es">'+esc(c.verb)+' · '+esc(c.tense)+'</div><details><summary>Odmiana</summary>'+verbAnswers(c)+'</details><div class="es" style="display:none">'+esc(c.es));}});return h;};
+  var oldBind=bind;bind=function(){
+    var c=getCard(cur),tc=getCard(T.ids[T.idx]);
+    // Legacy handlers expect single answer inputs in these modes.
+    if(tab==='test'&&T.phase==='run'&&isVerb(tc)){
+      document.onkeydown=null;
+      $('vtNext').onclick=function(){var f=readForms('tf'), details=f.map(function(v,i){return {given:v,es:tc.forms[i],r:testGrade(v,tc.forms[i])};});var rs=details.map(function(x){return x.r;});T.results.push({id:tc.id,pl:tc.pl,es:tc.es,forms:details,r:rs.every(function(x){return x==='exact';})?'exact':rs.every(function(x){return x==='blank';})?'blank':rs.some(function(x){return x==='wrong'||x==='blank';})?'wrong':'accent'});T.idx++;if(T.idx>=T.ids.length)T.phase='done';render();};$('vtAbort').onclick=function(){if(twice(this,'abort')){T.phase='setup';render();}};return;
+    }
+    if(!(tab==='add'&&verbMode)&&!(tab==='import'&&importVerb))oldBind();else{document.onkeydown=null;if($('a-cat'))$('a-cat').onchange=function(){addCat=this.value;};}
+    if(tab==='learn'&&isVerb(c)&&$('vf0')){
+      if($('vCheck'))$('vCheck').onclick=function(){verbDraft=readForms('vf');var rs=verbDraft.map(function(v,i){return testGrade(v,c.forms[i]);});var n=rs.filter(function(r){return r==='exact';}).length;persons.forEach(function(_,i){var el=$('vf'+i);el.className=gradeClass(rs[i]);var note=el.parentNode.querySelector('.verb-note');if(note)note.remove();if(rs[i]!=='exact'){note=document.createElement('div');note.className='verb-note '+gradeClass(rs[i]);note.textContent=testComment(rs[i])+'. Poprawnie: '+c.forms[i];el.parentNode.appendChild(note);}if(rs[i]==='exact')el.disabled=true;});$('verbFeedback').textContent='Poprawne formy: '+n+' / 6';if(n===6){result='ok';$('vCheck').textContent='Następna';$('vCheck').onclick=function(){pickNext();render();};}};
+      if($('show'))$('show').onclick=function(){verbDraft=readForms('vf');result='shown';render();};
+      if($('l-cat'))$('l-cat').onchange=function(){learnCat=this.value;cur=null;result=null;verbDraft=[];render();};
+    }
+    if($('normalMode'))$('normalMode').onclick=function(){verbMode=false;render();};
+    if($('verbMode'))$('verbMode').onclick=function(){verbMode=true;if(cats.indexOf('Odmiana czasowników')>=0)addCat='Odmiana czasowników';render();};
+    if($('vAdd'))$('vAdd').onclick=function(){var x=readVerb(catVal(addCat));if(!x)return toast('Uzupełnij wszystkie pola');if(!addMany([x]))return toast('Taka odmiana już istnieje');render();toast('Dodano odmianę');};
+    if($('vSave'))$('vSave').onclick=function(){var c=getCard(editId),x=readVerb(c.cat);if(!x)return toast('Uzupełnij wszystkie pola');if(cards.some(function(y){return y.id!==c.id&&isVerb(y)&&base(y.verb)===base(x.verb)&&base(y.tense)===base(x.tense);}))return toast('Taka odmiana już istnieje');Object.assign(c,x);editId=null;save();render();};
+    if($('impNormal'))$('impNormal').onclick=function(){importVerb=false;render();};
+    if($('impVerb'))$('impVerb').onclick=function(){importVerb=true;if(cats.indexOf('Odmiana czasowników')>=0)addCat='Odmiana czasowników';render();};
+    if($('vImport'))$('vImport').onclick=function(){var rows=$('vimp').value.split(/\r?\n/).filter(function(l){return l.trim();}),list=[],bad=[];rows.forEach(function(l,i){var p=l.split(l.indexOf('\t')>=0?'\t':';').map(function(x){return x.trim();});if(p.length!==9||!p.every(Boolean))bad.push(i+1);else list.push(verbCard(p[0],p[1],p[2],p.slice(3),catVal(addCat)));});if(bad.length)return toast('Niepoprawne wiersze: '+bad.join(', '));if(!list.length)return toast('Wklej odmiany');var n=addMany(list);$('vimp').value='';toast('Dodano: '+n+'; duplikaty: '+(list.length-n));};
+    if($('exportBtn'))$('exportBtn').onclick=function(){copyText(cards.map(function(c){return isVerb(c)?[c.verb,c.meaning,c.tense].concat(c.forms).join(' ; '):c.pl+' ; '+c.es;}).join('\n'),'Skopiowano listę fiszek');};
+    if($('exportJson'))$('exportJson').onclick=function(){copyText(JSON.stringify(cards),'Skopiowano kopię zapasową');};
+    if($('bakBtn'))$('bakBtn').onclick=function(){try{var d=JSON.parse($('bak').value);if(!Array.isArray(d))throw 0;var n=addMany(d.filter(function(x){return x&&x.pl&&x.es;}));$('bak').value='';toast('Wczytano fiszek: '+n);}catch(e){toast('To nie wygląda na poprawną kopię');}};
+  };
+
+  var aiPrompts = {normal: "Przygotuj fiszki do nauki hiszpańskiego na podstawie mojej listy poniżej. Lista może zawierać słowa po polsku lub hiszpańsku, odmienione czasowniki, zwroty i krótkie notatki.\nKażda fiszka ma mieć dokładnie dwa pola: polskie znaczenie lub krótka jednoznaczna definicja ; hiszpańskie słowo lub zwrot.\nCzasowniki sprowadzaj do bezokolicznika (np. tengo → mieć ; tener), chyba że proszę o konkretną formę lub zwrot. Do rzeczowników dodawaj właściwy rodzajnik. Zachowuj akcenty i ñ. Alternatywne poprawne odpowiedzi oddzielaj ukośnikiem ze spacjami. Różne znaczenia rozdzielaj na osobne fiszki, jeśli są istotne. Usuń duplikaty.\nZwróć wyłącznie gotowe wiersze w jednym bloku kodu tekstowego, bez nagłówków, numeracji, komentarzy i pustych linii. Jedna fiszka na linię, dokładnie jeden średnik na linię, bez tabulatorów i dodatkowych średników w polach. Nie dodawaj słów spoza mojej listy.\nPrzykład: stół ; la mesa\n\nMoja lista słów i zwrotów:\n", verb: "Przygotuj kompletne tabele odmiany hiszpańskich czasowników na podstawie mojej listy poniżej. Mogę podać bezokoliczniki, polskie znaczenia, odmienione formy (np. tengo, fui) lub czasowniki z nazwami czasów.\nRozpoznaj bezokolicznik i czas podanej formy. Jeśli wskazuję czas, zastosuj go. Jeśli podaję tylko bezokolicznik lub polskie znaczenie bez czasu, użyj Presente. Jeśli forma jest wieloznaczna, uwzględnij osobne karty dla uzasadnionych interpretacji, np. fui → ser i ir w Indefinido. Jeśli podaję kilka czasów, utwórz osobny wiersz dla każdego czasownika i czasu. Stosuj standardowy hiszpański z vosotros, zachowuj akcenty, ñ oraz zaimki zwrotne. Używaj spójnych nazw czasów (np. Presente, Indefinido, Imperfecto, Futuro simple, Presente de subjuntivo). Usuń duplikaty. Dla czasowników, których nie można poprawnie odmienić we wszystkich sześciu osobach w danym trybie lub czasie, nie wymyślaj form; pomiń taki wiersz.\nFormat: dokładnie 9 pól w tej kolejności: bezokolicznik ; polskie znaczenie ; czas ; yo ; tú ; él/ella/usted ; nosotros/as ; vosotros/as ; ellos/ellas/ustedes.\nW polach odmiany wpisuj same formy, bez zaimków osobowych (zachowaj zaimki zwrotne). Jedna linia = jedna kompletna karta. Dokładnie 8 średników na linię, bez dodatkowych średników i tabulatorów. Zwróć wyłącznie gotowe wiersze w jednym bloku kodu tekstowego, bez nagłówków, numeracji, komentarzy i pustych linii.\nPrzykład: tener ; mieć ; Presente ; tengo ; tienes ; tiene ; tenemos ; tenéis ; tienen\n\nMoja lista czasowników i ewentualnych czasów:\n"};
+  var importWithModes = renderImport;
+  renderImport = function(){
+    var h = importWithModes(), mode = importVerb ? 'verb' : 'normal';
+    var panel = '<div class="card" style="margin-bottom:14px"><h2 class="s">Generuj fiszki z AI</h2><p class="meta" style="margin:0">Skopiuj prompt, wklej do ChatGPT lub innego AI i dopisz swoją listę. Następnie skopiuj wygenerowane wiersze do pola importu poniżej.</p><div class="row"><button class="btn ghost" id="copyAiPrompt">Kopiuj prompt — '+(importVerb?'odmiany czasowników':'zwykłe fiszki')+'</button></div><details style="margin-top:12px"><summary style="cursor:pointer">Pokaż treść promptu</summary><textarea readonly aria-label="Treść promptu" style="min-height:220px;margin-top:8px">'+esc(aiPrompts[mode])+'</textarea></details></div>';
+    var pos = h.indexOf('<div class="card">');
+    return pos < 0 ? panel+h : h.slice(0,pos)+panel+h.slice(pos);
+  };
+  var bindWithModes = bind;
+  bind = function(){
+    bindWithModes();
+    if($('copyAiPrompt')) $('copyAiPrompt').onclick = function(){copyText(aiPrompts[importVerb?'verb':'normal'], 'Skopiowano prompt');};
+  };
+
   load(); render(); initSync();
 })();
 </script>
