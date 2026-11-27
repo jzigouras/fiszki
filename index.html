@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fiszki</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=Newsreader:wght@400;500;600&display=swap">
 <style>
 :root{
   --bg:#f4f1ed; --surface:#faf8f5; --ink:#1a1a1a; --muted:#6b645f; --line:#ddd6d0;
@@ -102,8 +102,7 @@ fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;p
 </head>
 <body>
 <div class="wrap">
-  <h1>Fiszki hiszpańskie</h1>
-  <p class="sub">Widzisz definicję po polsku, wpisujesz słowo po hiszpańsku.</p>
+  <h1>Fiszki</h1>
   <nav role="tablist">
     <button role="tab" data-tab="learn">Nauka</button>
     <button role="tab" data-tab="test">Test</button>
@@ -352,7 +351,7 @@ fieldset.tcats{border:1px solid var(--line);border-radius:10px;margin:14px 0 0;p
       });
   }
   function createGist(){
-    return ghReq("POST", "https://api.github.com/gists", JSON.stringify({description:"Fiszki hiszpańskie", public:false, files:{"fiszki.json":{content:payload()}}}))
+    return ghReq("POST", "https://api.github.com/gists", JSON.stringify({description:"Fiszki", public:false, files:{"fiszki.json":{content:payload()}}}))
       .then(function(g){ sync.gist = g.id; saveSync(); });
   }
   function pushNow(){
