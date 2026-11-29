@@ -114,7 +114,7 @@ html{font-size:14px}body{font-size:14px}.card{padding:18px}.wrap{padding-top:16p
 nav{flex-wrap:wrap;overflow:visible}nav button{white-space:normal;min-width:0} .wrap,#view,.card,fieldset,.row>*{min-width:0;max-width:100%} .card,.item,.fb{overflow-wrap:anywhere} .verb-table{table-layout:fixed} .compact-filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} nav button,.btn,h1,h2,label,summary,.meta,.hint{text-transform:lowercase} .verb-table label{text-transform:none} @media(max-width:600px){.wrap{width:100%;padding:12px 12px 32px}.card{padding:14px}nav{gap:2px}nav button{padding:9px 7px}.row{gap:6px}input[type=text],input[type=email],textarea,select,.verb-table input{font-size:16px}.verb-table td:first-child{width:34%}.btn{min-height:40px}.accent-key{min-height:36px}.filters input,.newcat input{min-width:0}.bulk select{width:100%}.def{font-size:1.35rem}}
 
 /* Soft rose theme: presentation only */
-:root{--bg:#eee5e2;--surface:#f8f3f0;--ink:#30282a;--muted:#756467;--line:#e5d5d3;--primary:#670626;--primary-ink:#fff;--accent:#e5d5d3;--wine:#670626;--control:#f0e9e5}
+:root{--bg:#faf9f6;--surface:#f8f3f0;--ink:#30282a;--muted:#756467;--line:#e5d5d3;--primary:#252323;--primary-ink:#fff;--accent:#e5d5d3;--wine:#670626;--control:#f0e9e5}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#211b1e;--surface:#2c2428;--ink:#f3ecee;--muted:#c0aeb5;--line:#493a41;--primary:#e8b7c2;--primary-ink:#291c23;--accent:#493a41;--wine:#e8b7c2;--control:#382e33}}
 :root[data-theme="dark"]{--bg:#211b1e;--surface:#2c2428;--ink:#f3ecee;--muted:#c0aeb5;--line:#493a41;--primary:#e8b7c2;--primary-ink:#291c23;--accent:#493a41;--wine:#e8b7c2;--control:#382e33}
 .card{border:0;border-radius:24px;padding:22px}.top h1{color:var(--wine);font-weight:550}nav{border:0;gap:4px}nav button{border:0;margin:0;border-radius:99px;font-weight:500}nav button[aria-selected="true"]{background:var(--accent);color:var(--wine)}
@@ -122,6 +122,17 @@ nav{flex-wrap:wrap;overflow:visible}nav button{white-space:normal;min-width:0} .
 input[type=text],input[type=email],textarea,select{border:0;border-radius:14px;background-color:var(--control);color:var(--ink)}input.ok,input.bad,input.warn,input.blank{border:0}.fb,.grade,.toast{border-radius:16px}.verb-table td,.item{border-bottom:0}.item+.item{margin-top:5px}.item{padding:10px 0}.import-panel .ai-inline{border:0;background:var(--control);border-radius:16px}fieldset.tcats{border:0;padding:4px 0 8px}hr{border-color:var(--line);opacity:.55}input[type=checkbox]{accent-color:var(--wine)}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--wine);outline-offset:3px}.btn:disabled{opacity:.5;cursor:not-allowed}.accent-key{min-width:34px}.wrap{width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
 @media(max-width:600px){.card{padding:16px;border-radius:20px}nav button{padding:8px 10px}.btn,.btn.small{min-height:44px}.accent-key{min-height:40px}.compact-filters select{font-size:16px}.top{gap:8px}}
 
+
+/* Explicit brand colors, including native button rendering. */
+:root{--brand-button:#252323;--brand-button-text:#fff;--brand-title:#670626}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--brand-button:#e8b7c2;--brand-button-text:#291c23;--brand-title:#e8b7c2}}
+:root[data-theme="dark"]{--brand-button:#e8b7c2;--brand-button-text:#291c23;--brand-title:#e8b7c2}
+header.top h1{color:var(--brand-title)!important}
+button.btn:not(.ghost):not(.danger):not(.known),button.chip.on{appearance:none;-webkit-appearance:none;background:var(--brand-button)!important;color:var(--brand-button-text)!important;border:0;border-radius:999px}
+button.btn.ghost,button.chip:not(.on),button.accent-key{color:var(--brand-title);border-radius:999px}
+
+/* Center desktop layout; preserve mobile layout. */
+@media (min-width: 601px){.wrap{max-width:992px;margin-inline:auto} #view{width:100%;max-width:640px;margin-inline:auto} nav{justify-content:flex-start;gap:6px} nav button{flex:0 0 auto}}
 </style>
 </head>
 <body>
